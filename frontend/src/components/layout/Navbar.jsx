@@ -20,19 +20,23 @@ export default function Navbar({ onPlanNewTrip }) {
     }
   };
 
-  const isActive = (path) => location.pathname === path;
+  const isActive = (path) => {
+    if (path === '/dashboard') return location.pathname === '/dashboard';
+    if (path === '/') return location.pathname === '/' || location.pathname === '/home';
+    return location.pathname.startsWith(path);
+  };
 
   return (
     <nav style={styles.nav}>
       <div style={styles.container}>
         {/* Brand */}
-        <Link to="/dashboard" style={styles.brand}>
+        <Link to={isAuthenticated ? "/dashboard" : "/"} style={styles.brand}>
           <span style={styles.brandIcon}>✈️</span>
           <span style={styles.brandText}>GlobeTrotter</span>
         </Link>
 
-        {/* Navigation Links */}
-        {isAuthenticated && (
+        {/* Navigation Links for Authenticated Users */}
+        {isAuthenticated ? (
           <div style={styles.navLinks}>
             <Link
               to="/dashboard"
@@ -62,6 +66,15 @@ export default function Navbar({ onPlanNewTrip }) {
               Discover
             </Link>
             <Link
+              to="/calendar"
+              style={{
+                ...styles.link,
+                ...(isActive('/calendar') ? styles.activeLink : {}),
+              }}
+            >
+              📅 Calendar
+            </Link>
+            <Link
               to="/profile"
               style={{
                 ...styles.link,
@@ -69,6 +82,37 @@ export default function Navbar({ onPlanNewTrip }) {
               }}
             >
               Profile
+            </Link>
+          </div>
+        ) : (
+          /* Navigation Links for Visitors / Public Viewers */
+          <div style={styles.navLinks}>
+            <Link
+              to="/"
+              style={{
+                ...styles.link,
+                ...(isActive('/') ? styles.activeLink : {}),
+              }}
+            >
+              Home
+            </Link>
+            <Link
+              to="/discover"
+              style={{
+                ...styles.link,
+                ...(isActive('/discover') ? styles.activeLink : {}),
+              }}
+            >
+              🌍 Explore Cities
+            </Link>
+            <Link
+              to="/discover/activities"
+              style={{
+                ...styles.link,
+                ...(isActive('/discover/activities') ? styles.activeLink : {}),
+              }}
+            >
+              🎯 Activities
             </Link>
           </div>
         )}
@@ -118,14 +162,13 @@ export default function Navbar({ onPlanNewTrip }) {
                 </button>
               </div>
             </>
-
           ) : (
             <div style={styles.authButtons}>
-              <Link to="/login" style={styles.loginLink}>
+              <Link to="/login" style={styles.loginLink} id="navbar-login-btn">
                 Sign In
               </Link>
-              <Link to="/signup" style={styles.signupButton}>
-                Get Started
+              <Link to="/signup" style={styles.signupButton} id="navbar-signup-btn">
+                Get Started Free
               </Link>
             </div>
           )}
@@ -147,12 +190,14 @@ const styles = {
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
   },
   container: {
-    maxWidth: '1200px',
+    maxWidth: '1240px',
     margin: '0 auto',
     padding: '0.85rem 1.5rem',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: '1rem',
   },
   brand: {
     display: 'flex',
@@ -160,6 +205,7 @@ const styles = {
     gap: '0.5rem',
     textDecoration: 'none',
     color: '#FFFFFF',
+    flexShrink: 0,
   },
   brandIcon: {
     fontSize: '1.4rem',
@@ -172,26 +218,29 @@ const styles = {
   navLinks: {
     display: 'flex',
     alignItems: 'center',
-    gap: '1.5rem',
+    gap: '0.75rem',
+    flexWrap: 'wrap',
   },
   link: {
     color: '#D1D5DB',
     textDecoration: 'none',
-    fontSize: '0.95rem',
-    fontWeight: 500,
-    padding: '0.4rem 0.8rem',
+    fontSize: '0.9rem',
+    fontWeight: 600,
+    padding: '0.4rem 0.75rem',
     borderRadius: '6px',
     transition: 'all 0.2s',
+    whiteSpace: 'nowrap',
   },
   activeLink: {
     color: '#FFFFFF',
     backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    fontWeight: 600,
+    fontWeight: 700,
   },
   actions: {
     display: 'flex',
     alignItems: 'center',
-    gap: '1.25rem',
+    gap: '1rem',
+    flexWrap: 'wrap',
   },
   planButton: {
     backgroundColor: '#00A896',
