@@ -16,6 +16,7 @@ import TripCalendar from '../pages/calendar/TripCalendar';
 import UserProfile from '../pages/profile/UserProfile';
 import BudgetPlanner from '../pages/budget/BudgetPlanner';
 import PublicItinerary from '../pages/shared/PublicItinerary';
+import LandingPage from '../pages/landing/LandingPage';
 import ProtectedRoute from '../components/ProtectedRoute';
 import useAuth from '../hooks/useAuth';
 
@@ -24,11 +25,10 @@ export default function AppRoutes() {
 
   return (
     <Routes>
-      {/* Root redirect */}
-      <Route
-        path="/"
-        element={<Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />}
-      />
+      {/* Landing Page Routes (No Auth Guard Required) */}
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/home" element={<LandingPage />} />
+      <Route path="/landing" element={<LandingPage />} />
 
       {/* Public Shared Itinerary Routes (No Auth Guard Required) */}
       <Route path="/shared/trips/:shareToken" element={<PublicItinerary />} />
