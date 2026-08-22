@@ -1,0 +1,14 @@
+/* Responsive Layout Breakpoints */
+
+@media (max-width: 768px) {
+  .page-container {
+    padding: 1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page-container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+}
