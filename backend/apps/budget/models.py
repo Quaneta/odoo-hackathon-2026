@@ -1,7 +1,14 @@
 import uuid
 from django.db import models
 from django.db.models import CheckConstraint, Q
-from apps.activities.models import ActivityCategory
+
+
+class ExpenseCategory(models.TextChoices):
+    TRANSPORT = 'Transport', 'Transport'
+    ACCOMMODATION = 'Accommodation', 'Accommodation'
+    ACTIVITIES = 'Activities', 'Activities'
+    MEALS = 'Meals', 'Meals'
+    MISCELLANEOUS = 'Miscellaneous', 'Miscellaneous'
 
 
 class Expense(models.Model):
@@ -22,8 +29,8 @@ class Expense(models.Model):
     title = models.CharField(max_length=255)
     category = models.CharField(
         max_length=50,
-        choices=ActivityCategory.choices,
-        default=ActivityCategory.OTHER,
+        choices=ExpenseCategory.choices,
+        default=ExpenseCategory.MISCELLANEOUS,
         db_index=True
     )
     amount = models.DecimalField(max_digits=10, decimal_places=2)
@@ -46,4 +53,8 @@ class Expense(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.title}: ${self.amount} ({self.expense_date})"
+        return f"{self.title} ({self.category}): ${self.amount} on {self.expense_date}"
+
+    @property
+    def description(self):
+        return self.title

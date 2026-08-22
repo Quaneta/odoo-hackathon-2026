@@ -222,22 +222,22 @@ This document serves as the primary coordination dashboard for developers, desig
 ---
 
 ### MILESTONE 8 — Budget & Cost Breakdown
-* **Status**: 🔴 NOT STARTED
+* **Status**: 🟢 COMPLETED
 * **Owner**: Full-Stack Team
 * **Priority**: High
 * **Dependencies**: Milestone 6
 
 #### Tasks:
-- [ ] Build Budget Dashboard (`src/pages/budget/BudgetPlanner.jsx`)
-- [ ] Categorize expenses: Transport, Accommodation, Activities, Meals, Miscellaneous
-- [ ] Calculate total estimated trip cost and average cost per day
-- [ ] Implement target budget limit input with remaining balance indicator
-- [ ] Build visual progress bars and category breakdown pie/bar charts
-- [ ] Implement budget warning triggers when expenses exceed allocated limits
+- [x] Build Budget Dashboard (`src/pages/budget/BudgetPlanner.jsx`)
+- [x] Categorize expenses: Transport, Accommodation, Activities, Meals, Miscellaneous
+- [x] Calculate total estimated trip cost and average cost per day
+- [x] Implement target budget limit input with remaining balance indicator
+- [x] Build visual progress bars and category breakdown pie/bar charts
+- [x] Implement budget warning triggers when expenses exceed allocated limits
 
 #### Acceptance Criteria:
-- [ ] Adding, editing, or deleting activities/expenses updates total and category costs in real time.
-- [ ] Budget warnings display when total cost exceeds target trip budget.
+- [x] Adding, editing, or deleting activities/expenses updates total and category costs in real time.
+- [x] Budget warnings display when total cost exceeds target trip budget.
 
 ---
 
