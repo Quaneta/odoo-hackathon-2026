@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import ShareModal from '../shared/ShareModal';
 
 export default function ItinerarySummary({ itinerary, activeView, onViewChange }) {
   const navigate = useNavigate();
+  const [showShareModal, setShowShareModal] = useState(false);
 
   if (!itinerary) return null;
 
@@ -56,6 +58,21 @@ export default function ItinerarySummary({ itinerary, activeView, onViewChange }
         </div>
 
         <div style={styles.actionButtons}>
+          <button
+            type="button"
+            onClick={() => setShowShareModal(true)}
+            style={styles.shareBtn}
+            id="itinerary-summary-share-btn"
+          >
+            🔗 Share Trip
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate(`/budget/${itinerary.trip_id}`)}
+            style={styles.budgetBtn}
+          >
+            💰 Budget Planner
+          </button>
           <button
             type="button"
             onClick={handlePrint}
@@ -121,14 +138,22 @@ export default function ItinerarySummary({ itinerary, activeView, onViewChange }
 
         {/* Quick Metrics Bar */}
         <div style={styles.metricsBar}>
-          <div style={styles.metricItem}>
-            <span style={styles.metricLabel}>Total Estimated Cost</span>
+          <div
+            style={{ ...styles.metricItem, cursor: 'pointer' }}
+            onClick={() => navigate(`/budget/${itinerary.trip_id}`)}
+            title="Open Budget Planner"
+          >
+            <span style={styles.metricLabel}>Total Estimated Cost (Open Budget →)</span>
             <span style={styles.metricValue}>${estimatedCost.toFixed(2)}</span>
           </div>
           {targetBudget > 0 && (
             <>
               <div style={styles.metricDivider}></div>
-              <div style={styles.metricItem}>
+              <div
+                style={{ ...styles.metricItem, cursor: 'pointer' }}
+                onClick={() => navigate(`/budget/${itinerary.trip_id}`)}
+                title="Open Budget Planner"
+              >
                 <span style={styles.metricLabel}>Target Budget</span>
                 <span style={styles.metricValue}>${targetBudget.toFixed(2)}</span>
               </div>
@@ -141,6 +166,14 @@ export default function ItinerarySummary({ itinerary, activeView, onViewChange }
           </div>
         </div>
       </div>
+
+      {/* Share Trip Modal */}
+      <ShareModal
+        isOpen={showShareModal}
+        onClose={() => setShowShareModal(false)}
+        tripId={itinerary.trip_id}
+        tripTitle={itinerary.trip_title}
+      />
     </div>
   );
 }
@@ -178,6 +211,29 @@ const styles = {
   actionButtons: {
     display: 'flex',
     gap: '0.75rem',
+    flexWrap: 'wrap',
+  },
+  shareBtn: {
+    backgroundColor: '#0F2C59',
+    color: '#FFFFFF',
+    border: '1px solid rgba(255, 255, 255, 0.3)',
+    borderRadius: '8px',
+    padding: '0.55rem 1.25rem',
+    fontSize: '0.88rem',
+    fontWeight: 800,
+    cursor: 'pointer',
+    boxShadow: '0 2px 8px rgba(15, 44, 89, 0.2)',
+  },
+  budgetBtn: {
+    backgroundColor: '#00A896',
+    color: '#FFFFFF',
+    border: 'none',
+    borderRadius: '8px',
+    padding: '0.55rem 1.25rem',
+    fontSize: '0.88rem',
+    fontWeight: 800,
+    cursor: 'pointer',
+    boxShadow: '0 2px 8px rgba(0, 168, 150, 0.3)',
   },
   printBtn: {
     backgroundColor: '#FFFFFF',

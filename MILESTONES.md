@@ -222,22 +222,22 @@ This document serves as the primary coordination dashboard for developers, desig
 ---
 
 ### MILESTONE 8 — Budget & Cost Breakdown
-* **Status**: 🔴 NOT STARTED
+* **Status**: 🟢 COMPLETED
 * **Owner**: Full-Stack Team
 * **Priority**: High
 * **Dependencies**: Milestone 6
 
 #### Tasks:
-- [ ] Build Budget Dashboard (`src/pages/budget/BudgetPlanner.jsx`)
-- [ ] Categorize expenses: Transport, Accommodation, Activities, Meals, Miscellaneous
-- [ ] Calculate total estimated trip cost and average cost per day
-- [ ] Implement target budget limit input with remaining balance indicator
-- [ ] Build visual progress bars and category breakdown pie/bar charts
-- [ ] Implement budget warning triggers when expenses exceed allocated limits
+- [x] Build Budget Dashboard (`src/pages/budget/BudgetPlanner.jsx`)
+- [x] Categorize expenses: Transport, Accommodation, Activities, Meals, Miscellaneous
+- [x] Calculate total estimated trip cost and average cost per day
+- [x] Implement target budget limit input with remaining balance indicator
+- [x] Build visual progress bars and category breakdown pie/bar charts
+- [x] Implement budget warning triggers when expenses exceed allocated limits
 
 #### Acceptance Criteria:
-- [ ] Adding, editing, or deleting activities/expenses updates total and category costs in real time.
-- [ ] Budget warnings display when total cost exceeds target trip budget.
+- [x] Adding, editing, or deleting activities/expenses updates total and category costs in real time.
+- [x] Budget warnings display when total cost exceeds target trip budget.
 
 ---
 
@@ -260,21 +260,21 @@ This document serves as the primary coordination dashboard for developers, desig
 ---
 
 ### MILESTONE 10 — Public Sharing
-* **Status**: 🔴 NOT STARTED
+* **Status**: 🟢 COMPLETED
 * **Owner**: Full-Stack / Security Team
 * **Priority**: Medium
 * **Dependencies**: Milestone 7
 
 #### Tasks:
-- [ ] Implement shareable trip token generator backend endpoint (`/api/trips/:id/share`)
-- [ ] Build Public Itinerary page (`src/pages/shared/PublicItinerary.jsx`)
-- [ ] Ensure public shared route operates without requiring user login
-- [ ] Display trip summary, city sequence, activities, and daily schedules in read-only mode
-- [ ] Implement "Copy Trip to My Account" feature for authenticated viewers
+- [x] Implement shareable trip token generator backend endpoint (`/api/trips/:id/share`)
+- [x] Build Public Itinerary page (`src/pages/shared/PublicItinerary.jsx`)
+- [x] Ensure public shared route operates without requiring user login
+- [x] Display trip summary, city sequence, activities, and daily schedules in read-only mode
+- [x] Implement "Copy Trip to My Account" feature for authenticated viewers
 
 #### Acceptance Criteria:
-- [ ] Unauthenticated users can view shared itineraries via unique share token URL.
-- [ ] Shared view is strictly read-only and prevents unauthorized modifications.
+- [x] Unauthenticated users can view shared itineraries via unique share token URL.
+- [x] Shared view is strictly read-only and prevents unauthorized modifications.
 
 ---
 
