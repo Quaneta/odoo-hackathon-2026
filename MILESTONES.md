@@ -52,10 +52,10 @@ This document serves as the primary coordination dashboard for developers, desig
 - [x] React + Vite frontend scaffolding & configuration
 - [x] Metadata & documentation files (`README.md`, `CONTEXT.md`, `MILESTONES.md`)
 - [x] Repository git configuration (`.gitignore`, `.env.example`)
-- [ ] Install essential frontend libraries (`react-router-dom`, `axios`, `bootstrap` / `lucide-react`)
+- [ ] Install essential frontend libraries (`react-router-dom`, `axios`, `tailwindcss`, `lucide-react`)
 - [ ] Configure React Router foundation in `frontend/src/routes/`
 - [ ] Create core layout wrappers in `frontend/src/layouts/` (Navbar, Sidebar, Footer, AppLayout)
-- [ ] Initialize Node.js/Express backend app in `backend/` with basic server setup
+- [ ] Initialize Django REST Framework backend app in `backend/` with basic app structure
 
 #### Acceptance Criteria:
 - [ ] Frontend application compiles and runs cleanly via `npm run dev`.
