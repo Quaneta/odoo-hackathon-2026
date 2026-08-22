@@ -1,6 +1,8 @@
 from django.urls import path
-from . import views
+from .views import TripListCreateView, TripDetailView, TripSummaryView
 
 urlpatterns = [
-    # Define trips endpoints here
+    path('', TripListCreateView.as_view(), name='trip-list-create'),
+    path('summary/', TripSummaryView.as_view(), name='trip-summary'),
+    path('<uuid:pk>/', TripDetailView.as_view(), name='trip-detail'),
 ]

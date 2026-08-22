@@ -1,24 +1,28 @@
-import { apiFetch } from './api';
+import api from './api';
 
 export const authService = {
-  async login(credentials) {
-    // TODO: Connect to POST /api/auth/login/
-    return apiFetch('/auth/login/', {
-      method: 'POST',
-      body: JSON.stringify(credentials),
-    });
+  // POST /api/auth/signup/
+  async signup(userData) {
+    const response = await api.post('/auth/signup/', userData);
+    return response.data;
   },
 
+  // Alias for signup/register
   async register(userData) {
-    // TODO: Connect to POST /api/auth/register/
-    return apiFetch('/auth/register/', {
-      method: 'POST',
-      body: JSON.stringify(userData),
-    });
+    return this.signup(userData);
   },
 
+  // POST /api/auth/login/
+  async login(credentials) {
+    const response = await api.post('/auth/login/', credentials);
+    return response.data;
+  },
+
+  // GET /api/auth/me/
   async getCurrentUser() {
-    // TODO: Connect to GET /api/auth/me/
-    return apiFetch('/auth/me/');
+    const response = await api.get('/auth/me/');
+    return response.data;
   },
 };
+
+export default authService;

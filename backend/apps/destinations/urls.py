@@ -1,6 +1,7 @@
 from django.urls import path
-from . import views
+from .views import DestinationListView, FeaturedDestinationsView
 
 urlpatterns = [
-    # Define destinations endpoints here
+    path('', DestinationListView.as_view(), name='destination-list'),
+    path('featured/', FeaturedDestinationsView.as_view(), name='destination-featured'),
 ]

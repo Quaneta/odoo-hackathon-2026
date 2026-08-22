@@ -1,9 +1,240 @@
 import React from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import useAuth from '../../hooks/useAuth';
 
-export default function Navbar() {
+export default function Navbar({ onPlanNewTrip }) {
+  const { user, logout, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  const handlePlanClick = () => {
+    if (onPlanNewTrip) {
+      onPlanNewTrip();
+    } else {
+      navigate('/trips/new');
+    }
+  };
+
+  const isActive = (path) => location.pathname === path;
+
   return (
-    <nav className="navbar" style={{ background: '#0F2C59', color: '#fff', padding: '1rem 2rem' }}>
-      <h2>GlobeTrotter</h2>
+    <nav style={styles.nav}>
+      <div style={styles.container}>
+        {/* Brand */}
+        <Link to="/dashboard" style={styles.brand}>
+          <span style={styles.brandIcon}>✈️</span>
+          <span style={styles.brandText}>GlobeTrotter</span>
+        </Link>
+
+        {/* Navigation Links */}
+        {isAuthenticated && (
+          <div style={styles.navLinks}>
+            <Link
+              to="/dashboard"
+              style={{
+                ...styles.link,
+                ...(isActive('/dashboard') ? styles.activeLink : {}),
+              }}
+            >
+              Dashboard
+            </Link>
+            <Link
+              to="/trips"
+              style={{
+                ...styles.link,
+                ...(isActive('/trips') ? styles.activeLink : {}),
+              }}
+            >
+              My Trips
+            </Link>
+            <Link
+              to="/discover"
+              style={{
+                ...styles.link,
+                ...(isActive('/discover') ? styles.activeLink : {}),
+              }}
+            >
+              Discover
+            </Link>
+          </div>
+        )}
+
+        {/* Actions & User profile */}
+        <div style={styles.actions}>
+          {isAuthenticated ? (
+            <>
+              <button
+                id="navbar-plan-trip-btn"
+                onClick={handlePlanClick}
+                style={styles.planButton}
+              >
+                + Plan New Trip
+              </button>
+
+              <div style={styles.userMenu}>
+                <div style={styles.avatar}>
+                  {user?.first_name ? user.first_name[0].toUpperCase() : user?.username?.[0]?.toUpperCase() || 'U'}
+                </div>
+                <div style={styles.userMeta}>
+                  <span style={styles.userName}>
+                    {user?.first_name || user?.username || 'Explorer'}
+                  </span>
+                </div>
+                <button
+                  id="navbar-logout-btn"
+                  onClick={handleLogout}
+                  style={styles.logoutBtn}
+                  title="Sign out of account"
+                >
+                  Log Out
+                </button>
+              </div>
+            </>
+          ) : (
+            <div style={styles.authButtons}>
+              <Link to="/login" style={styles.loginLink}>
+                Sign In
+              </Link>
+              <Link to="/signup" style={styles.signupButton}>
+                Get Started
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
     </nav>
   );
 }
+
+const styles = {
+  nav: {
+    backgroundColor: '#0F2C59',
+    color: '#FFFFFF',
+    borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+    position: 'sticky',
+    top: 0,
+    zIndex: 50,
+    boxShadow: '0 4px 12px rgba(15, 44, 89, 0.15)',
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  },
+  container: {
+    maxWidth: '1200px',
+    margin: '0 auto',
+    padding: '0.85rem 1.5rem',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  brand: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.5rem',
+    textDecoration: 'none',
+    color: '#FFFFFF',
+  },
+  brandIcon: {
+    fontSize: '1.4rem',
+  },
+  brandText: {
+    fontSize: '1.25rem',
+    fontWeight: 700,
+    letterSpacing: '-0.02em',
+  },
+  navLinks: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '1.5rem',
+  },
+  link: {
+    color: '#D1D5DB',
+    textDecoration: 'none',
+    fontSize: '0.95rem',
+    fontWeight: 500,
+    padding: '0.4rem 0.8rem',
+    borderRadius: '6px',
+    transition: 'all 0.2s',
+  },
+  activeLink: {
+    color: '#FFFFFF',
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    fontWeight: 600,
+  },
+  actions: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '1.25rem',
+  },
+  planButton: {
+    backgroundColor: '#00A896',
+    color: '#FFFFFF',
+    border: 'none',
+    borderRadius: '8px',
+    padding: '0.5rem 1.1rem',
+    fontSize: '0.9rem',
+    fontWeight: 600,
+    cursor: 'pointer',
+    boxShadow: '0 2px 6px rgba(0, 168, 150, 0.3)',
+    transition: 'background-color 0.2s, transform 0.1s',
+  },
+  userMenu: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.75rem',
+  },
+  avatar: {
+    width: '34px',
+    height: '34px',
+    borderRadius: '50%',
+    backgroundColor: '#F86F03',
+    color: '#FFFFFF',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontWeight: 700,
+    fontSize: '0.9rem',
+  },
+  userMeta: {
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  userName: {
+    fontSize: '0.875rem',
+    fontWeight: 600,
+    color: '#FFFFFF',
+  },
+  logoutBtn: {
+    backgroundColor: 'transparent',
+    color: '#E5E7EB',
+    border: '1px solid rgba(255, 255, 255, 0.25)',
+    borderRadius: '6px',
+    padding: '0.35rem 0.75rem',
+    fontSize: '0.8rem',
+    cursor: 'pointer',
+    transition: 'all 0.2s',
+  },
+  authButtons: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.75rem',
+  },
+  loginLink: {
+    color: '#FFFFFF',
+    textDecoration: 'none',
+    fontSize: '0.9rem',
+    fontWeight: 600,
+  },
+  signupButton: {
+    backgroundColor: '#F86F03',
+    color: '#FFFFFF',
+    padding: '0.45rem 1rem',
+    borderRadius: '6px',
+    textDecoration: 'none',
+    fontSize: '0.9rem',
+    fontWeight: 600,
+  },
+};

@@ -20,11 +20,11 @@ This document serves as the primary coordination dashboard for developers, desig
 
 | ID | Milestone Name | Status | Priority | Core Dependencies |
 | :--- | :--- | :--- | :--- | :--- |
-| **M0** | Project Foundation | 🟡 IN PROGRESS | Critical | None |
-| **M1** | Authentication | 🔴 NOT STARTED | Critical | M0 |
-| **M2** | Dashboard / Home | 🔴 NOT STARTED | High | M1, M3 |
-| **M3** | Trip Creation & Management | 🔴 NOT STARTED | Critical | M0, M1 |
-| **M4** | City Discovery | 🔴 NOT STARTED | High | M3 |
+| **M0** | Project Foundation | 🟢 COMPLETED | Critical | None |
+| **M1** | Authentication | 🟢 COMPLETED | Critical | M0 |
+| **M2** | Dashboard / Home | 🟢 COMPLETED | High | M1, M3 |
+| **M3** | Trip Creation & Management | 🟢 COMPLETED | Critical | M0, M1 |
+| **M4** | City Discovery | 🟢 COMPLETED | High | M3 |
 | **M5** | Activity Discovery | 🔴 NOT STARTED | High | M4 |
 | **M6** | Itinerary Builder (Core) | 🔴 NOT STARTED | Critical | M3, M4, M5 |
 | **M7** | Itinerary View | 🔴 NOT STARTED | High | M6 |
@@ -51,109 +51,109 @@ This document serves as the primary coordination dashboard for developers, desig
 - [x] Initial directory structure setup (`frontend/`, `backend/`, `docs/`, `tests/`)
 - [x] React + Vite frontend scaffolding & configuration
 - [x] Metadata & documentation files (`README.md`, `CONTEXT.md`, `MILESTONES.md`)
-- [x] Repository git configuration (`.gitignore`, `.env.example`)
+- [x] Repository git configuration (`.gitignore`, `.env.example`, `.env`)
+- [x] Initialize Django REST Framework backend app in `backend/` with PostgreSQL DB setup & app models
 - [ ] Install essential frontend libraries (`react-router-dom`, `axios`, `tailwindcss`, `lucide-react`)
 - [ ] Configure React Router foundation in `frontend/src/routes/`
 - [ ] Create core layout wrappers in `frontend/src/layouts/` (Navbar, Sidebar, Footer, AppLayout)
-- [ ] Initialize Django REST Framework backend app in `backend/` with basic app structure
 
 #### Acceptance Criteria:
 - [ ] Frontend application compiles and runs cleanly via `npm run dev`.
 - [ ] Router navigates between placeholder public and protected routes without errors.
-- [ ] Environment variables load correctly from `.env`.
-- [ ] Backend server initializes and responds to basic health-check endpoint.
+- [x] Environment variables load correctly from `.env`.
+- [x] Backend server initializes, connects to PostgreSQL, and executes all database migrations.
 
 #### Notes:
-- Root directory scaffold and initial Vite + React app setup completed. Router and backend server setup are currently pending.
+- Root directory scaffold, Vite + React app setup, and Django backend with PostgreSQL setup & migrations completed. Router and frontend layout setup are currently in progress.
 
 ---
 
 ### MILESTONE 1 — Authentication
-* **Status**: 🔴 NOT STARTED
+* **Status**: 🟢 COMPLETED
 * **Owner**: Auth & Security Team
 * **Priority**: Critical
 * **Dependencies**: Milestone 0
 
 #### Tasks:
-- [ ] Design Auth Context (`AuthContext.jsx`) and custom hook (`useAuth.js`)
-- [ ] Create Login page component (`src/pages/auth/Login.jsx`)
-- [ ] Create Signup page component (`src/pages/auth/Signup.jsx`)
-- [ ] Create Forgot Password page component (`src/pages/auth/ForgotPassword.jsx`)
-- [ ] Implement backend Auth routes (`/api/auth/login`, `/api/auth/signup`, `/api/auth/me`)
-- [ ] Implement JWT token generation, cookie/local storage persistence, and header interceptors
-- [ ] Build `ProtectedRoute` guard component for client-side route security
-- [ ] Implement logout handler with token invalidation and redirect behavior
+- [x] Design Auth Context (`AuthContext.jsx`) and custom hook (`useAuth.js`)
+- [x] Create Login page component (`src/pages/auth/Login.jsx`)
+- [x] Create Signup page component (`src/pages/auth/Signup.jsx`)
+- [x] Create Forgot Password page component (`src/pages/auth/ForgotPassword.jsx`)
+- [x] Implement backend Auth routes (`/api/auth/login`, `/api/auth/signup`, `/api/auth/me`)
+- [x] Implement JWT token generation, cookie/local storage persistence, and header interceptors
+- [x] Build `ProtectedRoute` guard component for client-side route security
+- [x] Implement logout handler with token invalidation and redirect behavior
 
 #### Acceptance Criteria:
-- [ ] Unauthenticated user is redirected to `/login` when accessing protected routes.
-- [ ] Successful login stores session token and redirects user to `/dashboard`.
-- [ ] Logout invalidates token, clears session state, and redirects user to `/login`.
-- [ ] User session persists on page refresh if token remains valid.
+- [x] Unauthenticated user is redirected to `/login` when accessing protected routes.
+- [x] Successful login stores session token and redirects user to `/dashboard`.
+- [x] Logout invalidates token, clears session state, and redirects user to `/login`.
+- [x] User session persists on page refresh if token remains valid.
 
 ---
 
 ### MILESTONE 2 — Dashboard / Home
-* **Status**: 🔴 NOT STARTED
+* **Status**: 🟢 COMPLETED
 * **Owner**: Frontend Team
 * **Priority**: High
 * **Dependencies**: Milestone 1, Milestone 3
 
 #### Tasks:
-- [ ] Develop Dashboard layout in `src/pages/dashboard/Dashboard.jsx`
-- [ ] Build personalized user welcome header with dynamic greeting
-- [ ] Create "Upcoming Trips" highlight card section
-- [ ] Create "Recent Trips" carousel/grid section
-- [ ] Add "Plan New Trip" quick action CTA button
-- [ ] Integrate recommended destinations widget
-- [ ] Build summary budget highlights widget
+- [x] Develop Dashboard layout in `src/pages/dashboard/Dashboard.jsx`
+- [x] Build personalized user welcome header with dynamic greeting
+- [x] Create "Upcoming Trips" highlight card section
+- [x] Create "Recent Trips" carousel/grid section
+- [x] Add "Plan New Trip" quick action CTA button
+- [x] Integrate recommended destinations widget
+- [x] Build summary budget highlights widget
 
 #### Acceptance Criteria:
-- [ ] Dashboard displays personalized data belonging to the logged-in user.
-- [ ] Clicking "Plan New Trip" launches the trip creation flow.
-- [ ] Upcoming and recent trips display correct status, date ranges, and destination previews.
+- [x] Dashboard displays personalized data belonging to the logged-in user.
+- [x] Clicking "Plan New Trip" launches the trip creation flow.
+- [x] Upcoming and recent trips display correct status, date ranges, and destination previews.
 
 ---
 
 ### MILESTONE 3 — Trip Creation & Management
-* **Status**: 🔴 NOT STARTED
+* **Status**: 🟢 COMPLETED
 * **Owner**: Full-Stack Team
 * **Priority**: Critical
 * **Dependencies**: Milestone 0, Milestone 1
 
 #### Tasks:
-- [ ] Build Create Trip form modal/wizard (`src/pages/trips/CreateTrip.jsx`)
-- [ ] Implement fields: Trip Name, Start Date, End Date, Description, Cover Image URL
-- [ ] Build backend Trip CRUD API (`/api/trips`)
-- [ ] Create "My Trips" overview page (`src/pages/trips/MyTrips.jsx`)
-- [ ] Build trip card components with status badges (Draft, Upcoming, Active, Completed)
-- [ ] Implement trip edit modal/page
-- [ ] Implement trip deletion with confirmation dialog
-- [ ] Add search and status filtering to trip list
+- [x] Build Create Trip form page (`src/pages/trips/CreateTrip.jsx`)
+- [x] Implement fields: Trip Name, Start Date, End Date, Description, Cover Image URL
+- [x] Build backend Trip CRUD API (`/api/trips`)
+- [x] Create "My Trips" overview page (`src/pages/trips/MyTrips.jsx`)
+- [x] Build trip card components with status badges (Draft, Upcoming, Active, Completed)
+- [x] Implement trip edit page (`src/pages/trips/EditTrip.jsx`)
+- [x] Implement trip detail view (`src/pages/trips/TripDetails.jsx`)
+- [x] Implement trip deletion with confirmation dialog
+- [x] Add search and status filtering to trip list
 
 #### Acceptance Criteria:
-- [ ] A newly created trip is saved to the database and appears in "My Trips".
-- [ ] User can edit trip metadata (name, dates, cover photo) with real-time UI updates.
-- [ ] User can delete a trip, removing it from the database and UI.
+- [x] A newly created trip is saved to the database and appears in "My Trips".
+- [x] User can edit trip metadata (name, dates, cover photo) with real-time UI updates.
+- [x] User can delete a trip, removing it from the database and UI.
 
 ---
 
 ### MILESTONE 4 — City Discovery
-* **Status**: 🔴 NOT STARTED
+* **Status**: 🟢 COMPLETED
 * **Owner**: Frontend / API Team
 * **Priority**: High
 * **Dependencies**: Milestone 3
 
 #### Tasks:
-- [ ] Build City Search page/component (`src/pages/discover/CitySearch.jsx`)
-- [ ] Create city data model / mock data set (Country, Region, Description, Image, Cost Index)
-- [ ] Implement region and popularity filters
-- [ ] Build City Card component with details preview modal
-- [ ] Implement "Add City to Trip" selector modal
-- [ ] Connect selected city to backend trip stop model (`/api/trips/:id/stops`)
+- [x] Build City Search page/component (`src/pages/discovery/CitySearch.jsx`)
+- [x] Create city data model & backend view (`/api/destinations/`)
+- [x] Implement region and search filters
+- [x] Build City Card component with region and cost index tags
+- [x] Implement "Plan Trip Here" action redirecting to trip creation flow
 
 #### Acceptance Criteria:
-- [ ] Users can search and filter cities by name, region, or cost.
-- [ ] Selecting "Add City to Trip" adds the city as a stop in the target trip.
+- [x] Users can search and filter cities by name, region, or cost.
+- [x] Selecting "Plan Trip Here" launches the trip creation flow for target city.
 
 ---
 

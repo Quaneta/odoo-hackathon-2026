@@ -1,10 +1,106 @@
 import React from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import Login from '../pages/auth/Login';
+import Signup from '../pages/auth/Signup';
+import ForgotPassword from '../pages/auth/ForgotPassword';
+import Dashboard from '../pages/dashboard/Dashboard';
+import MyTrips from '../pages/trips/MyTrips';
+import CreateTrip from '../pages/trips/CreateTrip';
+import EditTrip from '../pages/trips/EditTrip';
+import TripDetails from '../pages/trips/TripDetails';
+import CitySearch from '../pages/discovery/CitySearch';
+import ProtectedRoute from '../components/ProtectedRoute';
+import useAuth from '../hooks/useAuth';
 
 export default function AppRoutes() {
-  // Main routes definition container
+  const { isAuthenticated } = useAuth();
+
   return (
-    <div>
-      {/* Route definitions will be wired here */}
-    </div>
+    <Routes>
+      {/* Root redirect */}
+      <Route
+        path="/"
+        element={<Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />}
+      />
+
+      {/* Authentication routes */}
+      <Route
+        path="/login"
+        element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Login />}
+      />
+      <Route
+        path="/signup"
+        element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Signup />}
+      />
+      <Route
+        path="/register"
+        element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <Signup />}
+      />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+
+      {/* Protected routes */}
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/trips"
+        element={
+          <ProtectedRoute>
+            <MyTrips />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/trips/new"
+        element={
+          <ProtectedRoute>
+            <CreateTrip />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/trips/create"
+        element={
+          <ProtectedRoute>
+            <CreateTrip />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/trips/:id"
+        element={
+          <ProtectedRoute>
+            <TripDetails />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/trips/:id/edit"
+        element={
+          <ProtectedRoute>
+            <EditTrip />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/discover"
+        element={
+          <ProtectedRoute>
+            <CitySearch />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Fallback route */}
+      <Route
+        path="*"
+        element={<Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />}
+      />
+    </Routes>
   );
 }
