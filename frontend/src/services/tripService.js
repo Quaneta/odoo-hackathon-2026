@@ -1,21 +1,35 @@
-import { apiFetch } from './api';
+import api from './api';
 
 export const tripService = {
-  async getTrips() {
-    // TODO: Connect to GET /api/trips/
-    return apiFetch('/trips/');
+  async getTrips(params = {}) {
+    const response = await api.get('/trips/', { params });
+    return response.data;
   },
 
-  async createTrip(tripData) {
-    // TODO: Connect to POST /api/trips/
-    return apiFetch('/trips/', {
-      method: 'POST',
-      body: JSON.stringify(tripData),
-    });
+  async getTripSummary() {
+    const response = await api.get('/trips/summary/');
+    return response.data;
   },
 
   async getTripById(id) {
-    // TODO: Connect to GET /api/trips/:id/
-    return apiFetch(`/trips/${id}/`);
+    const response = await api.get(`/trips/${id}/`);
+    return response.data;
+  },
+
+  async createTrip(tripData) {
+    const response = await api.post('/trips/', tripData);
+    return response.data;
+  },
+
+  async updateTrip(id, tripData) {
+    const response = await api.patch(`/trips/${id}/`, tripData);
+    return response.data;
+  },
+
+  async deleteTrip(id) {
+    const response = await api.delete(`/trips/${id}/`);
+    return response.data;
   },
 };
+
+export default tripService;

@@ -1,8 +1,15 @@
-import { apiFetch } from './api';
+import api from './api';
 
 export const cityService = {
-  async getCities(query = '') {
-    // TODO: Connect to GET /api/destinations/cities/
-    return apiFetch(`/destinations/cities/?search=${encodeURIComponent(query)}`);
+  async getDestinations(params = {}) {
+    const response = await api.get('/destinations/', { params });
+    return response.data;
+  },
+
+  async getFeaturedDestinations() {
+    const response = await api.get('/destinations/featured/');
+    return response.data;
   },
 };
+
+export default cityService;
