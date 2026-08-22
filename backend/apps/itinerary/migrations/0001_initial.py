@@ -62,7 +62,7 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name='tripstop',
-            constraint=models.CheckConstraint(check=models.Q(('stay_days__gte', 1)), name='check_tripstop_stay_days_positive'),
+            constraint=models.CheckConstraint(condition=models.Q(('stay_days__gte', 1)), name='check_tripstop_stay_days_positive'),
         ),
         migrations.AlterUniqueTogether(
             name='tripstop',
@@ -74,10 +74,10 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name='itineraryitem',
-            constraint=models.CheckConstraint(check=models.Q(('cost__gte', 0)), name='check_itinerary_item_cost_positive'),
+            constraint=models.CheckConstraint(condition=models.Q(('cost__gte', 0)), name='check_itinerary_item_cost_positive'),
         ),
         migrations.AddConstraint(
             model_name='itineraryitem',
-            constraint=models.CheckConstraint(check=models.Q(('day_number__gte', 1)), name='check_itinerary_item_day_number_positive'),
+            constraint=models.CheckConstraint(condition=models.Q(('day_number__gte', 1)), name='check_itinerary_item_day_number_positive'),
         ),
     ]

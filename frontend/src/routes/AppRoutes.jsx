@@ -181,6 +181,14 @@ export default function AppRoutes() {
         }
       />
       <Route
+        path="/trips/:tripId/calendar"
+        element={
+          <ProtectedRoute>
+            <TripCalendar />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/budget/:tripId"
         element={
           <ProtectedRoute>

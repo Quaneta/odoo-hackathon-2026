@@ -15,7 +15,8 @@ const CITY_COLORS = [
 ];
 
 export default function TripCalendar() {
-  const { id: tripId } = useParams();
+  const { id, tripId: paramTripId } = useParams();
+  const tripId = id || paramTripId;
   const navigate = useNavigate();
 
   const [itinerary, setItinerary] = useState(null);
@@ -26,10 +27,12 @@ export default function TripCalendar() {
 
   useEffect(() => {
     async function loadItineraryData() {
+      if (!tripId) return;
       try {
         setLoading(true);
         setError('');
-        const data = await itineraryService.getItinerary(tripId);
+        const fetchFn = itineraryService.getTripItinerary || itineraryService.getItinerary;
+        const data = await fetchFn(tripId);
         setItinerary(data);
       } catch (err) {
         console.error('Error fetching itinerary for calendar:', err);
@@ -172,7 +175,67 @@ export default function TripCalendar() {
     };
   };
 
-  const { stopsWithDates, allDays, startDate, endDate, totalDays } = buildTimelineStructure();
+  const handleExportICS = () => {
+    if (!itinerary || !stopsWithDates || stopsWithDates.length === 0) return;
+
+    let icsContent = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//GlobeTrotter//Trip Calendar 1.0//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      `X-WR-CALNAME:${(itinerary.trip_title || 'Trip').replace(/[,;\\]/g, '')}`,
+    ];
+
+    allDays.forEach((day) => {
+      const dateStr = day.dateObj.toISOString().replace(/[-:]/g, '').split('T')[0];
+
+      // City stay day event
+      icsContent.push(
+        'BEGIN:VEVENT',
+        `UID:trip-${tripId}-day-${day.overallDayIndex}@globetrotter.app`,
+        `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
+        `DTSTART;VALUE=DATE:${dateStr}`,
+        `SUMMARY:${day.destination?.name || 'City Stop'} (Day ${day.dayNumber})`,
+        `DESCRIPTION:Day ${day.dayNumber} in ${day.destination?.name}, ${day.destination?.country}. ${day.activities.length} activities planned.`,
+        `LOCATION:${day.destination?.name || ''}, ${day.destination?.country || ''}`,
+        'STATUS:CONFIRMED',
+        'END:VEVENT'
+      );
+
+      // Activity events
+      day.activities.forEach((act) => {
+        const startTime = act.start_time ? act.start_time.replace(/[:]/g, '').slice(0, 4) + '00' : '090000';
+        const startDT = `${dateStr}T${startTime}`;
+        const durationMins = act.duration_minutes || 60;
+
+        icsContent.push(
+          'BEGIN:VEVENT',
+          `UID:act-${act.id}@globetrotter.app`,
+          `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
+          `DTSTART:${startDT}`,
+          `SUMMARY:${(act.display_name || 'Activity').replace(/[,;\\]/g, '')}`,
+          `DESCRIPTION:${(act.notes || '').replace(/[,;\\]/g, '')} [Category: ${act.category || 'SIGHTSEEING'}]`,
+          `LOCATION:${day.destination?.name || ''}`,
+          `DURATION:PT${durationMins}M`,
+          'STATUS:CONFIRMED',
+          'END:VEVENT'
+        );
+      });
+    });
+
+    icsContent.push('END:VCALENDAR');
+
+    const blob = new Blob([icsContent.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `${(itinerary.trip_title || 'Trip').toLowerCase().replace(/\s+/g, '_')}_calendar.ics`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div style={styles.page}>
@@ -216,12 +279,21 @@ export default function TripCalendar() {
                 </div>
 
                 <div style={styles.headerActions}>
-                  <button
-                    onClick={() => navigate(`/trips/${tripId}/itinerary`)}
-                    style={styles.editBtn}
-                  >
-                    ✏️ Edit in Builder
-                  </button>
+                  <div style={styles.btnRow}>
+                    <button
+                      onClick={handleExportICS}
+                      style={styles.exportBtn}
+                      title="Download iCal file for Google Calendar, Apple Calendar, or Outlook"
+                    >
+                      📥 Export (.ics)
+                    </button>
+                    <button
+                      onClick={() => navigate(`/trips/${tripId}/itinerary`)}
+                      style={styles.editBtn}
+                    >
+                      ✏️ Edit in Builder
+                    </button>
+                  </div>
 
                   <div style={styles.viewToggleGroup}>
                     <button
@@ -608,6 +680,23 @@ const styles = {
     flexDirection: 'column',
     alignItems: 'flex-end',
     gap: '0.75rem',
+  },
+  btnRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.5rem',
+    flexWrap: 'wrap',
+  },
+  exportBtn: {
+    backgroundColor: '#FFFFFF',
+    color: '#00A896',
+    border: '1.5px solid #00A896',
+    borderRadius: '8px',
+    padding: '0.55rem 1rem',
+    fontSize: '0.875rem',
+    fontWeight: 700,
+    cursor: 'pointer',
+    transition: 'all 0.2s',
   },
   editBtn: {
     backgroundColor: '#0F2C59',

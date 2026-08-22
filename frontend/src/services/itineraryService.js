@@ -6,6 +6,10 @@ export const itineraryService = {
     return response.data;
   },
 
+  async getItinerary(tripId) {
+    return this.getTripItinerary(tripId);
+  },
+
   async getTripStops(tripId) {
     const response = await api.get(`/trips/${tripId}/stops/`);
     return response.data;

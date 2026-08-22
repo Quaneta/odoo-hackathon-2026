@@ -41,7 +41,7 @@ class Activity(models.Model):
         unique_together = ['destination', 'name']
         constraints = [
             CheckConstraint(
-                check=Q(estimated_cost__gte=0),
+                condition=Q(estimated_cost__gte=0),
                 name='check_activity_cost_positive'
             )
         ]

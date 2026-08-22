@@ -68,6 +68,13 @@ export default function ItinerarySummary({ itinerary, activeView, onViewChange }
           </button>
           <button
             type="button"
+            onClick={() => navigate(`/trips/${itinerary.trip_id}/calendar`)}
+            style={styles.calendarBtn || styles.budgetBtn}
+          >
+            📅 Calendar
+          </button>
+          <button
+            type="button"
             onClick={() => navigate(`/budget/${itinerary.trip_id}`)}
             style={styles.budgetBtn}
           >

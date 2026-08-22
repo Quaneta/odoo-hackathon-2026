@@ -53,6 +53,13 @@ export default function ItineraryHeader({ itinerary, loading, onRefresh }) {
             🔗 Share Trip
           </button>
           <button
+            onClick={() => navigate(`/trips/${itinerary.trip_id}/calendar`)}
+            style={styles.actionBtnOutline}
+            title="Open Calendar and Duration Timeline"
+          >
+            📅 Calendar
+          </button>
+          <button
             onClick={() => navigate(`/itinerary/${itinerary.trip_id}/view`)}
             style={styles.actionBtnOutline}
             title="Open clean read-only summary"
