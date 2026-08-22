@@ -61,6 +61,7 @@ class ItineraryItem(models.Model):
         default=ActivityCategory.SIGHTSEEING
     )
     day_number = models.PositiveSmallIntegerField(default=1, db_index=True)
+    order = models.PositiveSmallIntegerField(default=0)
     start_time = models.TimeField(blank=True, null=True)
     duration_minutes = models.PositiveIntegerField(default=60)
     cost = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
@@ -70,7 +71,7 @@ class ItineraryItem(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ['trip_stop', 'day_number', 'start_time']
+        ordering = ['trip_stop', 'day_number', 'order', 'start_time']
         constraints = [
             CheckConstraint(
                 condition=Q(cost__gte=0),

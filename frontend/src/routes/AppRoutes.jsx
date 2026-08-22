@@ -10,6 +10,7 @@ import EditTrip from '../pages/trips/EditTrip';
 import TripDetails from '../pages/trips/TripDetails';
 import CitySearch from '../pages/discovery/CitySearch';
 import ActivitySearch from '../pages/discovery/ActivitySearch';
+import ItineraryBuilder from '../pages/itinerary/ItineraryBuilder';
 import ProtectedRoute from '../components/ProtectedRoute';
 import useAuth from '../hooks/useAuth';
 
@@ -85,6 +86,30 @@ export default function AppRoutes() {
         element={
           <ProtectedRoute>
             <EditTrip />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/itinerary/:tripId"
+        element={
+          <ProtectedRoute>
+            <ItineraryBuilder />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/trips/:id/itinerary"
+        element={
+          <ProtectedRoute>
+            <ItineraryBuilder />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/trips/:id/builder"
+        element={
+          <ProtectedRoute>
+            <ItineraryBuilder />
           </ProtectedRoute>
         }
       />

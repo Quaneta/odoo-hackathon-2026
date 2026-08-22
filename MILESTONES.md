@@ -180,25 +180,25 @@ This document serves as the primary coordination dashboard for developers, desig
 ---
 
 ### MILESTONE 6 — Itinerary Builder (CORE)
-* **Status**: 🔴 NOT STARTED
+* **Status**: 🟢 COMPLETED
 * **Owner**: Core Product Team
 * **Priority**: Critical
 * **Dependencies**: Milestone 3, Milestone 4, Milestone 5
 
 #### Tasks:
-- [ ] Build Itinerary Builder workspace (`src/pages/itinerary/ItineraryBuilder.jsx`)
-- [ ] Implement multi-city stop manager (add/remove stops, adjust days per city)
-- [ ] Build city re-ordering drag-and-drop / arrow control mechanism
-- [ ] Implement automatic calendar date assignment across city stops
-- [ ] Create day-wise activity schedule canvas
-- [ ] Build activity time-slot manager (Start time, Duration, Activity Cost)
-- [ ] Implement custom activity creation form
-- [ ] Build activity re-ordering within a day
+- [x] Build Itinerary Builder workspace (`src/pages/itinerary/ItineraryBuilder.jsx`)
+- [x] Implement multi-city stop manager (add/remove stops, adjust days per city)
+- [x] Build city re-ordering drag-and-drop / arrow control mechanism
+- [x] Implement automatic calendar date assignment across city stops
+- [x] Create day-wise activity schedule canvas
+- [x] Build activity time-slot manager (Start time, Duration, Activity Cost)
+- [x] Implement custom activity creation form
+- [x] Build activity re-ordering within a day
 
 #### Acceptance Criteria:
-- [ ] User can build a complete multi-city itinerary with sequential days and stops.
-- [ ] Reordering cities automatically updates dates and activity sequencing.
-- [ ] Activity time slots, durations, and costs persist correctly.
+- [x] User can build a complete multi-city itinerary with sequential days and stops.
+- [x] Reordering cities automatically updates dates and activity sequencing.
+- [x] Activity time slots, durations, and costs persist correctly.
 
 ---
 

@@ -177,10 +177,16 @@ export default function TripDetails() {
 
                   <div style={styles.heroActions}>
                     <button
+                      onClick={() => navigate(`/itinerary/${trip.id}`)}
+                      style={styles.builderBtn}
+                    >
+                      ⚡ Open Itinerary Builder
+                    </button>
+                    <button
                       onClick={() => navigate(`/trips/${trip.id}/edit`)}
                       style={styles.editBtn}
                     >
-                      ✏️ Edit Trip Details
+                      ✏️ Edit Details
                     </button>
                     <button
                       onClick={() => navigate(`/discover/activities`)}
@@ -192,7 +198,7 @@ export default function TripDetails() {
                       onClick={() => setShowDeleteModal(true)}
                       style={styles.deleteBtn}
                     >
-                      🗑️ Delete Trip
+                      🗑️ Delete
                     </button>
                   </div>
                 </div>
@@ -250,12 +256,20 @@ export default function TripDetails() {
                       Manage city stops and day-by-day activities attached to this journey.
                     </p>
                   </div>
-                  <button
-                    onClick={() => navigate('/discover/activities')}
-                    style={styles.addActivitiesCta}
-                  >
-                    + Discover & Add Activities
-                  </button>
+                  <div style={styles.headerBtnGroup}>
+                    <button
+                      onClick={() => navigate(`/itinerary/${trip.id}`)}
+                      style={styles.openBuilderCta}
+                    >
+                      ⚡ Open Itinerary Builder
+                    </button>
+                    <button
+                      onClick={() => navigate('/discover/activities')}
+                      style={styles.addActivitiesCta}
+                    >
+                      + Discover Activities
+                    </button>
+                  </div>
                 </div>
 
                 {stops.length === 0 ? (
@@ -560,6 +574,17 @@ const styles = {
     flexWrap: 'wrap',
     gap: '0.85rem',
   },
+  builderBtn: {
+    backgroundColor: '#F86F03',
+    color: '#FFFFFF',
+    border: 'none',
+    borderRadius: '8px',
+    padding: '0.65rem 1.35rem',
+    fontSize: '0.9rem',
+    fontWeight: 800,
+    cursor: 'pointer',
+    boxShadow: '0 2px 10px rgba(248, 111, 3, 0.35)',
+  },
   editBtn: {
     backgroundColor: '#FFFFFF',
     color: '#0F2C59',
@@ -659,6 +684,23 @@ const styles = {
     color: '#6B7280',
     fontSize: '0.9rem',
     margin: 0,
+  },
+  headerBtnGroup: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.75rem',
+    flexWrap: 'wrap',
+  },
+  openBuilderCta: {
+    backgroundColor: '#F86F03',
+    color: '#FFFFFF',
+    border: 'none',
+    borderRadius: '8px',
+    padding: '0.65rem 1.25rem',
+    fontSize: '0.9rem',
+    fontWeight: 800,
+    cursor: 'pointer',
+    boxShadow: '0 2px 8px rgba(248, 111, 3, 0.3)',
   },
   addActivitiesCta: {
     backgroundColor: '#0F2C59',
