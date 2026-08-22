@@ -37,11 +37,11 @@ class Trip(models.Model):
         ordering = ['-start_date', '-created_at']
         constraints = [
             CheckConstraint(
-                condition=Q(end_date__gte=F('start_date')),
+                check=Q(end_date__gte=F('start_date')),
                 name='check_trip_dates'
             ),
             CheckConstraint(
-                condition=Q(target_budget__gte=0),
+                check=Q(target_budget__gte=0),
                 name='check_trip_target_budget_positive'
             )
         ]

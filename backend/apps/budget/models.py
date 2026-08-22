@@ -36,7 +36,7 @@ class Expense(models.Model):
         ordering = ['-expense_date', '-created_at']
         constraints = [
             CheckConstraint(
-                condition=Q(amount__gte=0),
+                check=Q(amount__gte=0),
                 name='check_expense_amount_positive'
             )
         ]
