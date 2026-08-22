@@ -3,6 +3,8 @@ from .models import Destination
 
 
 class DestinationSerializer(serializers.ModelSerializer):
+    cost_rating = serializers.ReadOnlyField()
+
     class Meta:
         model = Destination
         fields = [
@@ -11,7 +13,10 @@ class DestinationSerializer(serializers.ModelSerializer):
             'country',
             'region',
             'city_code',
+            'description',
             'cost_index',
+            'cost_rating',
+            'popularity',
             'latitude',
             'longitude',
             'image_url',

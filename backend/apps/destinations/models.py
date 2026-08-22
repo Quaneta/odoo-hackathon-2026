@@ -24,5 +24,14 @@ class Destination(models.Model):
             models.Index(fields=['popularity']),
         ]
 
+    @property
+    def cost_rating(self):
+        if self.cost_index <= 2:
+            return 'low'
+        elif self.cost_index == 3:
+            return 'medium'
+        else:
+            return 'high'
+
     def __str__(self):
         return f"{self.name}, {self.country}"

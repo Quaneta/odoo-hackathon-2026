@@ -1,3 +1,4 @@
+from django.db import models
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -88,13 +89,43 @@ class DestinationListView(generics.ListAPIView):
         queryset = Destination.objects.all()
         region = self.request.query_params.get('region')
         search = self.request.query_params.get('search')
+        cost_index = self.request.query_params.get('cost_index')
+        cost = self.request.query_params.get('cost')
+        popularity = self.request.query_params.get('popularity')
         
         if region:
             queryset = queryset.filter(region__iexact=region)
         if search:
-            queryset = queryset.filter(name__icontains=search) | queryset.filter(country__icontains=search)
+            queryset = queryset.filter(models.Q(name__icontains=search) | models.Q(country__icontains=search))
+        if cost_index:
+            try:
+                queryset = queryset.filter(cost_index=int(cost_index))
+            except (ValueError, TypeError):
+                pass
+        if cost:
+            cost_str = cost.lower()
+            if cost_str in ['low', 'budget', 'cheap']:
+                queryset = queryset.filter(cost_index__lte=2)
+            elif cost_str in ['medium', 'moderate']:
+                queryset = queryset.filter(cost_index=3)
+            elif cost_str in ['high', 'expensive', 'luxury']:
+                queryset = queryset.filter(cost_index__gte=4)
+        if popularity:
+            pop_str = popularity.lower()
+            if pop_str == 'high':
+                queryset = queryset.filter(popularity__gte=70)
+            elif pop_str == 'medium':
+                queryset = queryset.filter(popularity__gte=40, popularity__lt=70)
+            elif pop_str == 'low':
+                queryset = queryset.filter(popularity__lt=50)
             
         return queryset
+
+
+class DestinationDetailView(generics.RetrieveAPIView):
+    permission_classes = [AllowAny]
+    serializer_class = DestinationSerializer
+    queryset = Destination.objects.all()
 
 
 class FeaturedDestinationsView(APIView):
@@ -105,3 +136,4 @@ class FeaturedDestinationsView(APIView):
         destinations = Destination.objects.all()[:6]
         serializer = DestinationSerializer(destinations, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
