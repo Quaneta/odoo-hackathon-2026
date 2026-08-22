@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import ShareModal from '../shared/ShareModal';
 
 export default function ItineraryHeader({ itinerary, loading, onRefresh }) {
   const navigate = useNavigate();
+  const [showShareModal, setShowShareModal] = useState(false);
 
   if (!itinerary && loading) {
     return (
@@ -43,18 +45,26 @@ export default function ItineraryHeader({ itinerary, loading, onRefresh }) {
 
         <div style={styles.topActions}>
           <button
+            onClick={() => setShowShareModal(true)}
+            style={styles.actionBtnOutline}
+            id="itinerary-header-share-btn"
+            title="Share this trip publicly"
+          >
+            🔗 Share Trip
+          </button>
+          <button
             onClick={() => navigate(`/itinerary/${itinerary.trip_id}/view`)}
             style={styles.actionBtnOutline}
             title="Open clean read-only summary"
           >
-            👀 View Itinerary Summary
+            👀 View Itinerary
           </button>
           <button
             onClick={() => navigate('/discover/activities')}
             style={styles.actionBtnOutline}
             title="Browse more activities"
           >
-            🎯 Activity Discovery
+            🎯 Discover
           </button>
           <button
             onClick={() => navigate(`/trips/${itinerary.trip_id}`)}
@@ -106,6 +116,14 @@ export default function ItineraryHeader({ itinerary, loading, onRefresh }) {
           </div>
         </div>
       </div>
+
+      {/* Share Trip Modal */}
+      <ShareModal
+        isOpen={showShareModal}
+        onClose={() => setShowShareModal(false)}
+        tripId={itinerary.trip_id}
+        tripTitle={itinerary.trip_title}
+      />
     </header>
   );
 }

@@ -12,6 +12,7 @@ from apps.budget.views import (
     TripBudgetSummaryView,
     TripExpenseListCreateView,
 )
+from apps.sharing.views import TripShareView
 
 urlpatterns = [
     path('', TripListCreateView.as_view(), name='trip-list-create'),
@@ -25,4 +26,6 @@ urlpatterns = [
     path('<uuid:trip_id>/itinerary/items/', AddActivityToStopView.as_view(), name='trip-itinerary-items'),
     path('<uuid:trip_id>/budget/', TripBudgetSummaryView.as_view(), name='trip-budget-summary'),
     path('<uuid:trip_id>/expenses/', TripExpenseListCreateView.as_view(), name='trip-expenses-list-create'),
+    path('<uuid:trip_id>/share/', TripShareView.as_view(), name='trip-share'),
+    path('<uuid:trip_id>/share', TripShareView.as_view(), name='trip-share-no-slash'),
 ]

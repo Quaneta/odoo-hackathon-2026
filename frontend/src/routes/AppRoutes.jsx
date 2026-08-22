@@ -14,6 +14,7 @@ import ItineraryBuilder from '../pages/itinerary/ItineraryBuilder';
 import ItineraryView from '../pages/itinerary/ItineraryView';
 import TripCalendar from '../pages/calendar/TripCalendar';
 import BudgetPlanner from '../pages/budget/BudgetPlanner';
+import PublicItinerary from '../pages/shared/PublicItinerary';
 import ProtectedRoute from '../components/ProtectedRoute';
 import useAuth from '../hooks/useAuth';
 
@@ -27,6 +28,12 @@ export default function AppRoutes() {
         path="/"
         element={<Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />}
       />
+
+      {/* Public Shared Itinerary Routes (No Auth Guard Required) */}
+      <Route path="/shared/trips/:shareToken" element={<PublicItinerary />} />
+      <Route path="/shared/trips/:public_id" element={<PublicItinerary />} />
+      <Route path="/share/:shareToken" element={<PublicItinerary />} />
+      <Route path="/shared/:shareToken" element={<PublicItinerary />} />
 
       {/* Authentication routes */}
       <Route

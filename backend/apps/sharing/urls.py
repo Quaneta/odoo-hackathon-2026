@@ -1,6 +1,11 @@
 from django.urls import path
-from . import views
+from .views import (
+    TripShareView,
+    PublicTripItineraryView,
+    CopySharedTripView,
+)
 
 urlpatterns = [
-    # Define sharing endpoints here
+    path('trips/<str:share_token>/', PublicTripItineraryView.as_view(), name='public-trip-detail'),
+    path('trips/<str:share_token>/copy/', CopySharedTripView.as_view(), name='public-trip-copy'),
 ]

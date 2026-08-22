@@ -1,9 +1,3 @@
-import React from 'react';
+import PublicItinerary from './PublicItinerary';
 
-export default function SharedTrip() {
-  return (
-    <div className="shared-trip-page">
-      <h2>Public Shared Itinerary</h2>
-    </div>
-  );
-}
+export default PublicItinerary;
