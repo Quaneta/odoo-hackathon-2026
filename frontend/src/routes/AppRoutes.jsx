@@ -12,6 +12,7 @@ import CitySearch from '../pages/discovery/CitySearch';
 import ActivitySearch from '../pages/discovery/ActivitySearch';
 import ItineraryBuilder from '../pages/itinerary/ItineraryBuilder';
 import ItineraryView from '../pages/itinerary/ItineraryView';
+import BudgetPlanner from '../pages/budget/BudgetPlanner';
 import ProtectedRoute from '../components/ProtectedRoute';
 import useAuth from '../hooks/useAuth';
 
@@ -135,6 +136,30 @@ export default function AppRoutes() {
         element={
           <ProtectedRoute>
             <ItineraryView />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/budget/:tripId"
+        element={
+          <ProtectedRoute>
+            <BudgetPlanner />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/trips/:id/budget"
+        element={
+          <ProtectedRoute>
+            <BudgetPlanner />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/trips/:id/budget-planner"
+        element={
+          <ProtectedRoute>
+            <BudgetPlanner />
           </ProtectedRoute>
         }
       />
