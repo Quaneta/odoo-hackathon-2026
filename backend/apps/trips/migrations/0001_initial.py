@@ -33,7 +33,7 @@ class Migration(migrations.Migration):
             options={
                 'ordering': ['-start_date', '-created_at'],
                 'indexes': [models.Index(fields=['user', 'start_date'], name='trips_trip_user_id_03af45_idx'), models.Index(fields=['created_at'], name='trips_trip_created_b7c7fb_idx')],
-                'constraints': [models.CheckConstraint(condition=models.Q(('end_date__gte', models.F('start_date'))), name='check_trip_dates'), models.CheckConstraint(condition=models.Q(('target_budget__gte', 0)), name='check_trip_target_budget_positive')],
+                'constraints': [models.CheckConstraint(check=models.Q(('end_date__gte', models.F('start_date'))), name='check_trip_dates'), models.CheckConstraint(check=models.Q(('target_budget__gte', 0)), name='check_trip_target_budget_positive')],
             },
         ),
     ]

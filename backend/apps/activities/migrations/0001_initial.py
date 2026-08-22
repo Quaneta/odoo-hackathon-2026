@@ -30,7 +30,7 @@ class Migration(migrations.Migration):
             options={
                 'ordering': ['destination', 'name'],
                 'indexes': [models.Index(fields=['destination', 'category'], name='activities__destina_88cede_idx')],
-                'constraints': [models.CheckConstraint(condition=models.Q(('estimated_cost__gte', 0)), name='check_activity_cost_positive')],
+                'constraints': [models.CheckConstraint(check=models.Q(('estimated_cost__gte', 0)), name='check_activity_cost_positive')],
             },
         ),
     ]

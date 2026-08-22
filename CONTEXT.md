@@ -49,10 +49,10 @@ The GlobeTrotter experience is designed to feel **effortless, inspiring, and str
 | **Dashboard / Home** | Overview of upcoming/past trips & quick actions | 🔴 PLANNED / NOT IMPLEMENTED | `/dashboard` | Displays active trips, weather widgets, and quick-create actions. |
 | **Create Trip** | Wizard/modal to define multi-city destinations & dates | 🔴 PLANNED / NOT IMPLEMENTED | `/trips/new` | Multi-step form capturing trip name, start/end dates, and cities. |
 | **My Trips** | List and filter created trips | 🔴 PLANNED / NOT IMPLEMENTED | `/trips` | Card grid of user trips with search, status filters, and deletion. |
-| **Itinerary Builder** | Day-by-day activity organizer per city stop | 🔴 PLANNED / NOT IMPLEMENTED | `/itinerary/:tripId` | Drag-and-drop activity assignment with time slots and notes. |
+| **Itinerary Builder** | Day-by-day activity organizer per city stop | 🟡 PARTIAL (Backend Complete) | `/itinerary/:tripId`, `/api/trips/:id/itinerary/` | Retrieve, create, update, and delete itinerary items for trip stops. |
 | **Itinerary View** | Read-only summary view of complete trip schedule | 🔴 PLANNED / NOT IMPLEMENTED | `/itinerary/:tripId/view` | Clean printable/shareable breakdown of daily activities. |
-| **City Search** | Destination discovery and city information | 🔴 PLANNED / NOT IMPLEMENTED | `/discover` | Search destinations with filters for climate, region, and popularity. |
-| **Activity Search** | Activity exploration per destination | 🔴 PLANNED / NOT IMPLEMENTED | `/discover/activities` | Filter activities by category (culture, food, adventure, leisure). |
+| **City Search** | Destination discovery and city information | 🟡 PARTIAL (Backend Complete) | `/discover`, `/api/destinations/` | Search destinations by name, country, region, popularity, and cost. |
+| **Activity Search** | Activity exploration per destination | 🟡 PARTIAL (Backend Complete) | `/discover/activities`, `/api/activities/` | Filter activities by search query, destination, category, cost, and duration. |
 | **Trip Budget & Cost Breakdown** | Expense tracking and budget allocation | 🔴 PLANNED / NOT IMPLEMENTED | `/budget/:tripId` | Category breakdown (lodging, flights, food, fun) vs target budget. |
 | **Trip Calendar / Timeline** | Visual schedule representation | 🔴 PLANNED / NOT IMPLEMENTED | `/calendar/:tripId` | Interactive Gantt/Calendar view of cities, travel days, and events. |
 | **Shared/Public Itinerary** | Public view for external users/friends | 🔴 PLANNED / NOT IMPLEMENTED | `/share/:shareToken` | Token-gated public read-only trip view. |

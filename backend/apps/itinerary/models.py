@@ -27,7 +27,7 @@ class TripStop(models.Model):
         unique_together = ['trip', 'stop_order']
         constraints = [
             CheckConstraint(
-                condition=Q(stay_days__gte=1),
+                check=Q(stay_days__gte=1),
                 name='check_tripstop_stay_days_positive'
             )
         ]
@@ -73,11 +73,11 @@ class ItineraryItem(models.Model):
         ordering = ['trip_stop', 'day_number', 'start_time']
         constraints = [
             CheckConstraint(
-                condition=Q(cost__gte=0),
+                check=Q(cost__gte=0),
                 name='check_itinerary_item_cost_positive'
             ),
             CheckConstraint(
-                condition=Q(day_number__gte=1),
+                check=Q(day_number__gte=1),
                 name='check_itinerary_item_day_number_positive'
             )
         ]

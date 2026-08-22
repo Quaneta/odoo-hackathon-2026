@@ -32,7 +32,7 @@ class Migration(migrations.Migration):
             options={
                 'ordering': ['-expense_date', '-created_at'],
                 'indexes': [models.Index(fields=['trip', 'category'], name='budget_expe_trip_id_9e0c8c_idx'), models.Index(fields=['trip', 'expense_date'], name='budget_expe_trip_id_fcee4e_idx')],
-                'constraints': [models.CheckConstraint(condition=models.Q(('amount__gte', 0)), name='check_expense_amount_positive')],
+                'constraints': [models.CheckConstraint(check=models.Q(('amount__gte', 0)), name='check_expense_amount_positive')],
             },
         ),
     ]
