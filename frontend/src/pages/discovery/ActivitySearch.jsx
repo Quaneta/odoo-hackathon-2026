@@ -118,6 +118,9 @@ export default function ActivitySearch() {
     };
   }, [selectedDestination, searchTerm, selectedCategory, maxCost, maxDuration]);
 
+  const currentTripId = searchParams.get('trip_id') || searchParams.get('trip');
+  const currentStopId = searchParams.get('stop_id') || searchParams.get('stop');
+
   const handleOpenAddModal = (activity) => {
     setModalActivity(activity);
   };
@@ -125,6 +128,11 @@ export default function ActivitySearch() {
   const handleActivityAdded = (createdItem) => {
     setToastMessage(`✓ Activity successfully added to your itinerary!`);
     setTimeout(() => setToastMessage(''), 3500);
+    if (currentTripId) {
+      setTimeout(() => {
+        navigate(`/itinerary/${currentTripId}`);
+      }, 1200);
+    }
   };
 
   const resetAllFilters = () => {
@@ -133,7 +141,7 @@ export default function ActivitySearch() {
     setSelectedCategory('ALL');
     setMaxCost('');
     setMaxDuration('');
-    setSearchParams({});
+    setSearchParams(currentTripId ? { trip_id: currentTripId } : {});
   };
 
   return (
@@ -141,6 +149,16 @@ export default function ActivitySearch() {
       <Navbar />
 
       <main style={styles.main}>
+        {/* Context Banner if planning a specific trip */}
+        {currentTripId && (
+          <div style={styles.tripContextBanner}>
+            <span>Planning Trip Activities</span>
+            <Link to={`/itinerary/${currentTripId}`} style={styles.backToBuilderLink}>
+              ← Back to Itinerary Builder
+            </Link>
+          </div>
+        )}
+
         {/* Header Section */}
         <section style={styles.headerSection}>
           <div style={styles.headerLeft}>
@@ -158,9 +176,15 @@ export default function ActivitySearch() {
           </div>
 
           <div style={styles.headerCta}>
-            <Link to="/discover" style={styles.citiesLink}>
-              🌍 Browse Cities
-            </Link>
+            {currentTripId ? (
+              <Link to={`/itinerary/${currentTripId}`} style={styles.citiesLink}>
+                ⚡ Return to Builder
+              </Link>
+            ) : (
+              <Link to="/discover" style={styles.citiesLink}>
+                🌍 Browse Cities
+              </Link>
+            )}
           </div>
         </section>
 
@@ -308,6 +332,8 @@ export default function ActivitySearch() {
           isOpen={!!modalActivity}
           onClose={() => setModalActivity(null)}
           onSuccess={handleActivityAdded}
+          preselectedTripId={currentTripId}
+          preselectedStopId={currentStopId}
         />
       )}
     </div>
@@ -320,6 +346,27 @@ const styles = {
     backgroundColor: '#F7F1E5',
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
     color: '#1A1A1A',
+  },
+  tripContextBanner: {
+    backgroundColor: '#0F2C59',
+    color: '#FFFFFF',
+    padding: '0.75rem 1.5rem',
+    borderRadius: '12px',
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    fontWeight: 600,
+    fontSize: '0.9rem',
+    boxShadow: '0 3px 10px rgba(15, 44, 89, 0.15)',
+  },
+  backToBuilderLink: {
+    color: '#00A896',
+    backgroundColor: '#FFFFFF',
+    padding: '0.35rem 0.85rem',
+    borderRadius: '6px',
+    textDecoration: 'none',
+    fontWeight: 700,
+    fontSize: '0.85rem',
   },
   main: {
     maxWidth: '1200px',

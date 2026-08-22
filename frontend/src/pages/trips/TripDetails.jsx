@@ -346,7 +346,7 @@ export default function TripDetails() {
                           <button
                             onClick={() =>
                               navigate(
-                                `/discover/activities?destination=${stop.destination_details?.city_code || stop.destination_details?.name}`
+                                `/discover/activities?destination=${stop.destination_details?.city_code || stop.destination_details?.name}&trip_id=${trip.id}&stop_id=${stop.id}`
                               )
                             }
                             style={styles.stopAddActBtn}

@@ -186,6 +186,13 @@ export default function BudgetPlanner() {
               >
                 📋 View Itinerary
               </button>
+              <button
+                type="button"
+                onClick={() => navigate(`/trips/${tripId}/calendar`)}
+                style={styles.viewSummaryBtn}
+              >
+                📅 Calendar
+              </button>
             </div>
           </div>
 

@@ -82,7 +82,9 @@ export default function TripCard({ trip, onEdit, onDelete }) {
         </div>
 
         <div style={styles.footer}>
-          <span style={styles.viewLink}>View Itinerary →</span>
+          <span style={styles.viewLink}>
+            {trip.status === 'COMPLETED' ? 'View Trip Summary →' : (trip.stops_count === 0 ? 'Continue Planning →' : 'View Itinerary →')}
+          </span>
 
           <div style={styles.actionButtons}>
             {onEdit && (

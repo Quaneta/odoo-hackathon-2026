@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import Navbar from '../../components/layout/Navbar';
 import tripService from '../../services/tripService';
 
 export default function CreateTrip() {
   const navigate = useNavigate();
 
+  const location = useLocation();
+  const suggestedDestination = location?.state?.suggestedDestination;
+
   const [formData, setFormData] = useState({
-    title: '',
+    title: suggestedDestination ? `Trip to ${suggestedDestination}` : '',
     description: '',
     start_date: '',
     end_date: '',
@@ -47,7 +50,7 @@ export default function CreateTrip() {
 
     setLoading(true);
     try {
-      await tripService.createTrip({
+      const newTrip = await tripService.createTrip({
         title: formData.title.trim(),
         description: formData.description.trim(),
         start_date: formData.start_date,
@@ -57,9 +60,10 @@ export default function CreateTrip() {
       });
 
       setSuccess(true);
+      // Immediately progress user to Step 2: Choose Destinations & Build Itinerary
       setTimeout(() => {
-        navigate('/trips', { replace: true });
-      }, 800);
+        navigate(`/itinerary/${newTrip.id}`, { replace: true });
+      }, 500);
     } catch (err) {
       console.error('Create trip error:', err);
       const data = err.response?.data;

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Navbar from '../../components/layout/Navbar';
 import itineraryService from '../../services/itineraryService';
+import tripService from '../../services/tripService';
 
 // Generated accessible color palette for city stop segments
 const CITY_COLORS = [
@@ -16,23 +17,54 @@ const CITY_COLORS = [
 
 export default function TripCalendar() {
   const { id, tripId: paramTripId } = useParams();
-  const tripId = id || paramTripId;
+  const initialTripId = id || paramTripId;
   const navigate = useNavigate();
 
+  const [userTrips, setUserTrips] = useState([]);
+  const [selectedTripId, setSelectedTripId] = useState(initialTripId || '');
   const [itinerary, setItinerary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [viewMode, setViewMode] = useState('combined'); // 'timeline', 'calendar', 'combined'
   const [selectedDayData, setSelectedDayData] = useState(null); // For day expansion modal
 
+  // 1. Fetch user trips list for the trip switcher
+  useEffect(() => {
+    async function loadTripsList() {
+      try {
+        const tripsData = await tripService.getTrips();
+        const tripsList = Array.isArray(tripsData) ? tripsData : [];
+        setUserTrips(tripsList);
+
+        if (!selectedTripId && tripsList.length > 0) {
+          setSelectedTripId(String(tripsList[0].id));
+        }
+      } catch (err) {
+        console.error('Error fetching user trips list for calendar:', err);
+      }
+    }
+    loadTripsList();
+  }, []);
+
+  // Update selectedTripId if URL param changes
+  useEffect(() => {
+    if (initialTripId && initialTripId !== selectedTripId) {
+      setSelectedTripId(initialTripId);
+    }
+  }, [initialTripId]);
+
+  // 2. Fetch itinerary data for the active selectedTripId
   useEffect(() => {
     async function loadItineraryData() {
-      if (!tripId) return;
+      if (!selectedTripId) {
+        setLoading(false);
+        return;
+      }
       try {
         setLoading(true);
         setError('');
         const fetchFn = itineraryService.getTripItinerary || itineraryService.getItinerary;
-        const data = await fetchFn(tripId);
+        const data = await fetchFn(selectedTripId);
         setItinerary(data);
       } catch (err) {
         console.error('Error fetching itinerary for calendar:', err);
@@ -42,16 +74,19 @@ export default function TripCalendar() {
       }
     }
 
-    if (tripId) {
+    if (selectedTripId) {
       loadItineraryData();
     }
-  }, [tripId]);
+  }, [selectedTripId]);
 
   // Utility to parse base date string (YYYY-MM-DD) into Date object
   const parseDate = (dateStr) => {
     if (!dateStr) return new Date();
-    const [year, month, day] = dateStr.split('-').map(Number);
-    return new Date(year, month - 1, day);
+    const parts = typeof dateStr === 'string' ? dateStr.split('T')[0].split('-').map(Number) : null;
+    if (parts && parts.length === 3) {
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+    return new Date(dateStr);
   };
 
   // Utility to format Date object into readable string
@@ -95,88 +130,125 @@ export default function TripCalendar() {
 
   // Derive enriched city stop and daily timeline structure
   const buildTimelineStructure = () => {
-    if (!itinerary || !itinerary.stops || itinerary.stops.length === 0) {
+    if (!itinerary) {
       return { stopsWithDates: [], allDays: [], startDate: null, endDate: null, totalDays: 0 };
     }
 
-    const baseTripDate = itinerary.start_date
-      ? parseDate(itinerary.start_date)
-      : itinerary.stops[0]?.start_date
-      ? parseDate(itinerary.stops[0].start_date)
-      : new Date();
+    const baseTripStartDate = itinerary.start_date ? parseDate(itinerary.start_date) : new Date();
+    const baseTripEndDate = itinerary.end_date ? parseDate(itinerary.end_date) : baseTripStartDate;
 
-    let cumulativeDays = 0;
-    const allDays = [];
+    // Case 1: Trip has stops defined
+    if (itinerary.stops && itinerary.stops.length > 0) {
+      let cumulativeDays = 0;
+      const allDays = [];
 
-    const stopsWithDates = itinerary.stops.map((stop, index) => {
-      const colorScheme = CITY_COLORS[index % CITY_COLORS.length];
-      const stopStartDate = stop.start_date
-        ? parseDate(stop.start_date)
-        : new Date(baseTripDate.getTime() + cumulativeDays * 86400000);
-
-      const stayDaysCount = Math.max(1, stop.stay_days || 1);
-      const stopEndDate = stop.end_date
-        ? parseDate(stop.end_date)
-        : new Date(stopStartDate.getTime() + (stayDaysCount - 1) * 86400000);
-
-      // Build daily records for this stop
-      const daysInStop = [];
-      for (let dayNum = 1; dayNum <= stayDaysCount; dayNum++) {
-        const dayDate = new Date(stopStartDate.getTime() + (dayNum - 1) * 86400000);
-        const dayActivities = (stop.itinerary_items || [])
-          .filter((item) => item.day_number === dayNum)
-          .sort((a, b) => (a.start_time || '99:99').localeCompare(b.start_time || '99:99'));
-
-        const dayTotalCost = dayActivities.reduce(
-          (acc, curr) => acc + parseFloat(curr.cost || 0),
-          0
-        );
-
-        const dayRecord = {
-          stopId: stop.id,
-          stopOrder: stop.stop_order,
-          destination: stop.destination,
-          colorScheme,
-          dayNumber: dayNum,
-          overallDayIndex: cumulativeDays + dayNum,
-          dateObj: dayDate,
-          dateFormatted: formatDateString(dayDate, 'short'),
-          fullDateFormatted: formatDateString(dayDate, 'full'),
-          activities: dayActivities,
-          dayTotalCost,
+      const stopsWithDates = itinerary.stops.map((stop, index) => {
+        const colorScheme = CITY_COLORS[index % CITY_COLORS.length];
+        const destObj = stop.destination_details || (typeof stop.destination === 'object' && stop.destination !== null ? stop.destination : null) || {
+          name: `Stop ${stop.stop_order}`,
+          country: '',
         };
 
-        daysInStop.push(dayRecord);
-        allDays.push(dayRecord);
-      }
+        const stopStartDate = stop.start_date
+          ? parseDate(stop.start_date)
+          : new Date(baseTripStartDate.getTime() + cumulativeDays * 86400000);
 
-      cumulativeDays += stayDaysCount;
+        const stayDaysCount = Math.max(1, stop.stay_days || 1);
+        const stopEndDate = stop.end_date
+          ? parseDate(stop.end_date)
+          : new Date(stopStartDate.getTime() + (stayDaysCount - 1) * 86400000);
+
+        // Build daily records for this stop
+        const daysInStop = [];
+        for (let dayNum = 1; dayNum <= stayDaysCount; dayNum++) {
+          const dayDate = new Date(stopStartDate.getTime() + (dayNum - 1) * 86400000);
+          const dayActivities = (stop.itinerary_items || [])
+            .filter((item) => item.day_number === dayNum)
+            .sort((a, b) => (a.start_time || '99:99').localeCompare(b.start_time || '99:99'));
+
+          const dayTotalCost = dayActivities.reduce(
+            (acc, curr) => acc + parseFloat(curr.cost || 0),
+            0
+          );
+
+          const dayRecord = {
+            stopId: stop.id,
+            stopOrder: stop.stop_order,
+            destination: destObj,
+            colorScheme,
+            dayNumber: dayNum,
+            overallDayIndex: cumulativeDays + dayNum,
+            dateObj: dayDate,
+            dateFormatted: formatDateString(dayDate, 'short'),
+            fullDateFormatted: formatDateString(dayDate, 'full'),
+            activities: dayActivities,
+            dayTotalCost,
+          };
+
+          daysInStop.push(dayRecord);
+          allDays.push(dayRecord);
+        }
+
+        cumulativeDays += stayDaysCount;
+
+        return {
+          ...stop,
+          destination: destObj,
+          colorScheme,
+          computedStartDate: stopStartDate,
+          computedEndDate: stopEndDate,
+          startDateFormatted: formatDateString(stopStartDate, 'short'),
+          endDateFormatted: formatDateString(stopEndDate, 'short'),
+          days: daysInStop,
+        };
+      });
+
+      const tripStartDate = stopsWithDates[0]?.computedStartDate;
+      const tripEndDate = stopsWithDates[stopsWithDates.length - 1]?.computedEndDate;
 
       return {
-        ...stop,
-        colorScheme,
-        computedStartDate: stopStartDate,
-        computedEndDate: stopEndDate,
-        startDateFormatted: formatDateString(stopStartDate, 'short'),
-        endDateFormatted: formatDateString(stopEndDate, 'short'),
-        days: daysInStop,
+        stopsWithDates,
+        allDays,
+        startDate: tripStartDate,
+        endDate: tripEndDate,
+        totalDays: cumulativeDays,
       };
-    });
+    }
 
-    const tripStartDate = stopsWithDates[0]?.computedStartDate;
-    const tripEndDate = stopsWithDates[stopsWithDates.length - 1]?.computedEndDate;
+    // Case 2: Trip has start/end dates but no stops yet -> compute default calendar days
+    const diffTime = Math.max(0, baseTripEndDate.getTime() - baseTripStartDate.getTime());
+    const dayCount = Math.max(1, Math.round(diffTime / 86400000) + 1);
+    const defaultDays = [];
+    for (let d = 1; d <= dayCount; d++) {
+      const dayDate = new Date(baseTripStartDate.getTime() + (d - 1) * 86400000);
+      defaultDays.push({
+        stopId: null,
+        stopOrder: 1,
+        destination: { name: 'Destination Pending', country: '' },
+        colorScheme: CITY_COLORS[0],
+        dayNumber: d,
+        overallDayIndex: d,
+        dateObj: dayDate,
+        dateFormatted: formatDateString(dayDate, 'short'),
+        fullDateFormatted: formatDateString(dayDate, 'full'),
+        activities: [],
+        dayTotalCost: 0,
+      });
+    }
 
     return {
-      stopsWithDates,
-      allDays,
-      startDate: tripStartDate,
-      endDate: tripEndDate,
-      totalDays: cumulativeDays,
+      stopsWithDates: [],
+      allDays: defaultDays,
+      startDate: baseTripStartDate,
+      endDate: baseTripEndDate,
+      totalDays: dayCount,
     };
   };
 
+  const { stopsWithDates, allDays, startDate, endDate, totalDays } = buildTimelineStructure();
+
   const handleExportICS = () => {
-    if (!itinerary || !stopsWithDates || stopsWithDates.length === 0) return;
+    if (!itinerary || !allDays || allDays.length === 0) return;
 
     let icsContent = [
       'BEGIN:VCALENDAR',
@@ -193,11 +265,11 @@ export default function TripCalendar() {
       // City stay day event
       icsContent.push(
         'BEGIN:VEVENT',
-        `UID:trip-${tripId}-day-${day.overallDayIndex}@globetrotter.app`,
+        `UID:trip-${selectedTripId}-day-${day.overallDayIndex}@globetrotter.app`,
         `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
         `DTSTART;VALUE=DATE:${dateStr}`,
         `SUMMARY:${day.destination?.name || 'City Stop'} (Day ${day.dayNumber})`,
-        `DESCRIPTION:Day ${day.dayNumber} in ${day.destination?.name}, ${day.destination?.country}. ${day.activities.length} activities planned.`,
+        `DESCRIPTION:Day ${day.dayNumber} in ${day.destination?.name || 'Destination'}, ${day.destination?.country || ''}. ${day.activities.length} activities planned.`,
         `LOCATION:${day.destination?.name || ''}, ${day.destination?.country || ''}`,
         'STATUS:CONFIRMED',
         'END:VEVENT'
@@ -243,15 +315,45 @@ export default function TripCalendar() {
 
       <main style={styles.main}>
         <div style={styles.container}>
-          {/* Top Breadcrumb Header */}
-          <div style={styles.breadcrumbRow}>
-            <Link to={`/trips/${tripId}`} style={styles.backLink}>
-              ← Back to Trip Details
-            </Link>
+          {/* Top Breadcrumb Header & Trip Switcher */}
+          <div style={styles.topBarRow}>
+            {selectedTripId ? (
+              <Link to={`/trips/${selectedTripId}`} style={styles.backLink}>
+                ← Back to Trip Details
+              </Link>
+            ) : (
+              <Link to="/trips" style={styles.backLink}>
+                ← Back to My Trips
+              </Link>
+            )}
+
+            {userTrips.length > 0 && (
+              <div style={styles.tripSwitcherBox}>
+                <label htmlFor="calendar-trip-select" style={styles.switcherLabel}>
+                  Active Trip:
+                </label>
+                <select
+                  id="calendar-trip-select"
+                  value={selectedTripId}
+                  onChange={(e) => {
+                    setSelectedTripId(e.target.value);
+                    navigate(`/trips/${e.target.value}/calendar`);
+                  }}
+                  style={styles.tripSelectDropdown}
+                >
+                  {userTrips.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.title} ({t.start_date || 'TBD'})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
 
           {loading ? (
             <div style={styles.loadingCard}>
+              <div style={styles.spinner}>⏳</div>
               <p>Loading itinerary timeline & calendar...</p>
             </div>
           ) : error ? (
@@ -260,6 +362,15 @@ export default function TripCalendar() {
               <p>{error}</p>
               <Link to="/trips" style={styles.primaryBtn}>
                 Return to My Trips
+              </Link>
+            </div>
+          ) : !itinerary && userTrips.length === 0 ? (
+            <div style={styles.emptyNoticeBox}>
+              <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📅</div>
+              <h3>No Trips Planned Yet</h3>
+              <p>Create your first adventure to visualize your travel schedule on the calendar.</p>
+              <Link to="/trips/new" style={styles.primaryBtn}>
+                + Plan New Trip
               </Link>
             </div>
           ) : (
@@ -271,8 +382,10 @@ export default function TripCalendar() {
                   <h1 style={styles.title}>{itinerary?.trip_title || 'Trip Itinerary'} — Calendar 📅</h1>
                   {startDate && endDate && (
                     <p style={styles.subtitle}>
-                      📍 {stopsWithDates.map((s) => s.destination?.name).filter(Boolean).join(' → ')} | 🗓️{' '}
-                      {formatDateString(startDate, 'short')} – {formatDateString(endDate, 'short')} ({totalDays}{' '}
+                      {stopsWithDates.length > 0 ? (
+                        <>📍 {stopsWithDates.map((s) => s.destination?.name).filter(Boolean).join(' → ')} | </>
+                      ) : null}
+                      🗓️ {formatDateString(startDate, 'short')} – {formatDateString(endDate, 'short')} ({totalDays}{' '}
                       {totalDays === 1 ? 'Day' : 'Days'})
                     </p>
                   )}
@@ -287,12 +400,14 @@ export default function TripCalendar() {
                     >
                       📥 Export (.ics)
                     </button>
-                    <button
-                      onClick={() => navigate(`/trips/${tripId}/itinerary`)}
-                      style={styles.editBtn}
-                    >
-                      ✏️ Edit in Builder
-                    </button>
+                    {selectedTripId && (
+                      <button
+                        onClick={() => navigate(`/trips/${selectedTripId}/itinerary`)}
+                        style={styles.editBtn}
+                      >
+                        ⚡ Edit Itinerary
+                      </button>
+                    )}
                   </div>
 
                   <div style={styles.viewToggleGroup}>
@@ -616,6 +731,35 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     gap: '1.5rem',
+  },
+  topBarRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: '1rem',
+    marginBottom: '0.25rem',
+  },
+  tripSwitcherBox: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.5rem',
+  },
+  switcherLabel: {
+    fontSize: '0.875rem',
+    fontWeight: 600,
+    color: '#4B5563',
+  },
+  tripSelectDropdown: {
+    backgroundColor: '#FFFFFF',
+    border: '1.5px solid #D1D5DB',
+    borderRadius: '8px',
+    padding: '0.45rem 0.85rem',
+    fontSize: '0.875rem',
+    fontWeight: 600,
+    color: '#0F2C59',
+    outline: 'none',
+    cursor: 'pointer',
   },
   breadcrumbRow: {
     marginBottom: '0.25rem',
