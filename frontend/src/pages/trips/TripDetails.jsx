@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import Navbar from '../../components/layout/Navbar';
 import tripService from '../../services/tripService';
 import itineraryService from '../../services/itineraryService';
+import ShareModal from '../../components/shared/ShareModal';
 
 export default function TripDetails() {
   const { id } = useParams();
@@ -13,6 +14,9 @@ export default function TripDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [toastMessage, setToastMessage] = useState('');
+
+  // Share modal state
+  const [showShareModal, setShowShareModal] = useState(false);
 
   // Delete trip modal state
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -176,6 +180,13 @@ export default function TripDetails() {
                   </div>
 
                   <div style={styles.heroActions}>
+                    <button
+                      onClick={() => setShowShareModal(true)}
+                      style={styles.shareBtn}
+                      id="trip-details-share-btn"
+                    >
+                      🔗 Share Trip
+                    </button>
                     <button
                       onClick={() => navigate(`/budget/${trip.id}`)}
                       style={styles.budgetBtn}
@@ -467,6 +478,14 @@ export default function TripDetails() {
           </div>
         </div>
       )}
+
+      {/* Share Trip Modal */}
+      <ShareModal
+        isOpen={showShareModal}
+        onClose={() => setShowShareModal(false)}
+        tripId={trip?.id}
+        tripTitle={trip?.title}
+      />
     </div>
   );
 }
@@ -594,6 +613,17 @@ const styles = {
     display: 'flex',
     flexWrap: 'wrap',
     gap: '0.85rem',
+  },
+  shareBtn: {
+    backgroundColor: '#0F2C59',
+    color: '#FFFFFF',
+    border: '1px solid rgba(255, 255, 255, 0.4)',
+    borderRadius: '8px',
+    padding: '0.65rem 1.35rem',
+    fontSize: '0.9rem',
+    fontWeight: 800,
+    cursor: 'pointer',
+    boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
   },
   budgetBtn: {
     backgroundColor: '#00A896',

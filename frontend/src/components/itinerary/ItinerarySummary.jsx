@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import ShareModal from '../shared/ShareModal';
 
 export default function ItinerarySummary({ itinerary, activeView, onViewChange }) {
   const navigate = useNavigate();
+  const [showShareModal, setShowShareModal] = useState(false);
 
   if (!itinerary) return null;
 
@@ -56,6 +58,14 @@ export default function ItinerarySummary({ itinerary, activeView, onViewChange }
         </div>
 
         <div style={styles.actionButtons}>
+          <button
+            type="button"
+            onClick={() => setShowShareModal(true)}
+            style={styles.shareBtn}
+            id="itinerary-summary-share-btn"
+          >
+            🔗 Share Trip
+          </button>
           <button
             type="button"
             onClick={() => navigate(`/budget/${itinerary.trip_id}`)}
@@ -156,6 +166,14 @@ export default function ItinerarySummary({ itinerary, activeView, onViewChange }
           </div>
         </div>
       </div>
+
+      {/* Share Trip Modal */}
+      <ShareModal
+        isOpen={showShareModal}
+        onClose={() => setShowShareModal(false)}
+        tripId={itinerary.trip_id}
+        tripTitle={itinerary.trip_title}
+      />
     </div>
   );
 }
@@ -193,6 +211,18 @@ const styles = {
   actionButtons: {
     display: 'flex',
     gap: '0.75rem',
+    flexWrap: 'wrap',
+  },
+  shareBtn: {
+    backgroundColor: '#0F2C59',
+    color: '#FFFFFF',
+    border: '1px solid rgba(255, 255, 255, 0.3)',
+    borderRadius: '8px',
+    padding: '0.55rem 1.25rem',
+    fontSize: '0.88rem',
+    fontWeight: 800,
+    cursor: 'pointer',
+    boxShadow: '0 2px 8px rgba(15, 44, 89, 0.2)',
   },
   budgetBtn: {
     backgroundColor: '#00A896',
