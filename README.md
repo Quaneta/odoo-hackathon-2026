@@ -102,13 +102,14 @@ The planned user interface includes the following core screens:
 * **Core Library**: React 18.3.1
 * **Build Tool**: Vite 5.4.0
 * **Language**: JavaScript (JSX)
-* **Target UI Stack**: Bootstrap / Custom CSS, React Icons
+* **Styling & UI**: Tailwind CSS, Custom CSS, Lucide React / React Icons
 * **Routing**: React Router DOM *(Target setup)*
 
-### Backend *(Planned / Not Yet Implemented)*
-* **Environment**: Node.js / Express
-* **Database**: MongoDB / PostgreSQL *(Planned)*
-* **Authentication**: JWT (JSON Web Tokens) with bcrypt password hashing
+### Backend
+* **Framework**: Python 3.10+ / Django 4.x & Django REST Framework (DRF)
+* **Database**: PostgreSQL (Managed via Django ORM)
+* **Authentication**: JWT (JSON Web Tokens via `djangorestframework-simplejwt`)
+* **API Architecture**: RESTful API JSON services (`/api/`)
 
 ---
 
@@ -138,11 +139,16 @@ GlobeTrotter/
 │       ├── services/         # API HTTP services
 │       ├── utils/            # Helper utilities & formatters
 │       ├── data/             # Static mock data
-│       ├── styles/           # Global styles
+│       ├── styles/           # Global styles & Tailwind configuration
 │       ├── App.jsx           # Root application component
 │       └── main.jsx          # DOM entrypoint
 │
-├── backend/                  # Server API directory (PLANNED)
+├── backend/                  # Django REST Framework backend application
+│   ├── manage.py             # Django management script
+│   ├── config/               # Django project settings, urls, asgi/wsgi
+│   ├── common/               # Shared utilities, pagination, permissions
+│   ├── requirements.txt      # Python dependencies
+│   └── apps/                 # Modular Django apps (accounts, trips, itinerary, budget, etc.)
 ├── docs/                     # Documentation directory (architecture, api, database, ui-ux)
 └── tests/                    # Automated testing suites
 ```
@@ -154,10 +160,12 @@ GlobeTrotter/
 ### Prerequisites
 * **Node.js**: v18.0.0 or higher
 * **npm**: v9.0.0 or higher
+* **Python**: v3.10 or higher
+* **PostgreSQL**: v14.0 or higher
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/your-username/GlobeTrotter.git
+git clone https://github.com/Quaneta/odoo-hackathon-2026.git
 cd GlobeTrotter
 ```
 
@@ -180,7 +188,20 @@ Available frontend scripts:
 * `npm run preview`: Previews the production build locally.
 
 ### 3. Backend Setup
-> **Note**: The backend service is currently **PLANNED / NOT IMPLEMENTED**. Backend initialization scripts and database connection handlers will be added in upcoming project milestones.
+Navigate to the `backend` directory, set up a Python virtual environment, and install dependencies:
+```bash
+cd backend
+python -m venv venv
+# On Windows:
+.\venv\Scripts\activate
+# On macOS/Linux:
+source venv/bin/activate
+
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
+The backend API server will run at `http://localhost:8000`.
 
 ### 4. Environment Configuration
 Copy `.env.example` to create your local `.env` file:
@@ -196,13 +217,15 @@ The application relies on the following environment variable keys (see `.env.exa
 
 ```text
 # Frontend
-VITE_API_BASE_URL=
-VITE_APP_TITLE=
+VITE_API_BASE_URL=http://localhost:8000/api
+VITE_APP_TITLE=GlobeTrotter
 
-# Backend (Planned)
-PORT=
-DATABASE_URL=
-JWT_SECRET=
+# Backend (Django)
+SECRET_KEY=your-django-secret-key
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
+DATABASE_URL=postgres://user:password@localhost:5432/globetrotter_db
+CORS_ALLOWED_ORIGINS=http://localhost:5173
 ```
 
 > **Security Warning**: Never commit actual secret keys, API credentials, or passwords to version control.

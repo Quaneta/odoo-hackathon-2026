@@ -113,20 +113,20 @@ The detected frontend technology stack in `frontend/package.json`:
 * **Core Library**: React 18.3.1
 * **Build Tool / Dev Server**: Vite 5.4.0 (`@vitejs/plugin-react` 4.3.1)
 * **Language**: JavaScript (JSX)
-* **Styling & UI Components (Target Stack)**: Custom CSS / CSS Modules, Bootstrap, React Icons (Planned additions)
+* **Styling & UI Components (Target Stack)**: Tailwind CSS, Custom CSS, Lucide React / React Icons (Planned additions)
 * **Routing**: React Router DOM (Planned addition)
 
 ---
 
 ## 8. Backend Technology Stack
 
-* **Current Implementation Status**: 🔴 **PLANNED / NOT IMPLEMENTED**
-* **Repository State**: `backend/` directory scaffolded.
+* **Current Implementation Status**: 🟡 **SCAFFOLDED / IN PROGRESS**
+* **Repository State**: `backend/` directory scaffolded with modular apps (`accounts`, `trips`, `destinations`, `activities`, `itinerary`, `budget`, `sharing`, `analytics`).
 * **Target Stack**:
-  * **Framework**: Node.js with Express (or Python / FastAPI)
-  * **Database**: MongoDB / PostgreSQL (Schema and models PLANNED / NOT IMPLEMENTED)
-  * **Auth**: JWT (JSON Web Tokens) with bcrypt password hashing
-  * **API Architecture**: RESTful API JSON services
+  * **Framework**: Python 3.10+ / Django 4.x & Django REST Framework (DRF)
+  * **Database**: PostgreSQL (Managed via Django ORM)
+  * **Auth**: JWT (JSON Web Tokens via `djangorestframework-simplejwt`)
+  * **API Architecture**: RESTful API JSON services (`/api/`)
 
 ---
 
@@ -335,7 +335,7 @@ GlobeTrotter follows a **Modern, Clean, Premium, Travel-Focused, Editorial, Spac
 ## 18. Known Issues
 
 * **Scaffold Phase**: The repository is currently in the initial scaffolding phase. Page components inside `src/pages/` are created as placeholder directories and await functional React component implementations.
-* **Dependencies**: External dependencies such as `react-router-dom`, `bootstrap`, `axios`, and `react-icons` need to be installed in `frontend/package.json` as development progresses.
+* **Dependencies**: External dependencies such as `react-router-dom`, `tailwindcss`, `lucide-react`, `axios`, and `react-icons` need to be installed in `frontend/package.json` as development progresses.
 
 ---
 
