@@ -25,7 +25,7 @@ This document serves as the primary coordination dashboard for developers, desig
 | **M2** | Dashboard / Home | 🟢 COMPLETED | High | M1, M3 |
 | **M3** | Trip Creation & Management | 🟢 COMPLETED | Critical | M0, M1 |
 | **M4** | City Discovery | 🟢 COMPLETED | High | M3 |
-| **M5** | Activity Discovery | 🔴 NOT STARTED | High | M4 |
+| **M5** | Activity Discovery | 🟢 COMPLETED | High | M4 |
 | **M6** | Itinerary Builder (Core) | 🔴 NOT STARTED | Critical | M3, M4, M5 |
 | **M7** | Itinerary View | 🔴 NOT STARTED | High | M6 |
 | **M8** | Budget & Cost Breakdown | 🔴 NOT STARTED | High | M6 |
@@ -158,22 +158,24 @@ This document serves as the primary coordination dashboard for developers, desig
 ---
 
 ### MILESTONE 5 — Activity Discovery
-* **Status**: 🔴 NOT STARTED
+* **Status**: 🟢 COMPLETED
 * **Owner**: Frontend / API Team
 * **Priority**: High
 * **Dependencies**: Milestone 4
 
 #### Tasks:
-- [ ] Build Activity Search component (`src/pages/discover/ActivitySearch.jsx`)
-- [ ] Implement category filters (Culture, Food, Adventure, Sightseeing, Relaxation)
-- [ ] Add cost and estimated duration filter sliders
-- [ ] Build Activity Card with pricing, duration, and rating indicators
-- [ ] Implement "Add Activity to Itinerary" day-selector modal
-- [ ] Implement "Remove Activity" functionality
+- [x] Build Activity Search component (`src/pages/discovery/ActivitySearch.jsx`)
+- [x] Implement category filters (Culture, Food, Adventure, Sightseeing, Relaxation)
+- [x] Add cost and estimated duration filter controls
+- [x] Build Activity Card with pricing, duration, and rating indicators (`src/components/discovery/ActivityCard.jsx`)
+- [x] Implement "Add Activity to Itinerary" day-selector modal (`src/components/discovery/AddActivityModal.jsx`)
+- [x] Implement "Remove Activity" functionality with backend cascade safety
+- [x] Implement backend Activity and Itinerary endpoints with multi-filter query support
 
 #### Acceptance Criteria:
-- [ ] Users can search activities per destination city.
-- [ ] Adding an activity attaches it to the specified trip, city stop, and itinerary day.
+- [x] Users can search activities per destination city.
+- [x] Adding an activity attaches it to the specified trip, city stop, and itinerary day.
+- [x] Removing an activity deletes only the itinerary association while preserving the master activity.
 
 ---
 

@@ -1,41 +1,32 @@
 from rest_framework import serializers
-from apps.destinations.models import Destination
-from apps.destinations.serializers import DestinationSerializer
 from .models import Activity, ActivityCategory
+from apps.destinations.serializers import DestinationSerializer
 
 
 class ActivitySerializer(serializers.ModelSerializer):
-    destination = DestinationSerializer(read_only=True)
-    destination_id = serializers.PrimaryKeyRelatedField(
-        queryset=Destination.objects.all(),
-        source='destination',
-        write_only=True
-    )
-    cost_rating = serializers.SerializerMethodField()
-    duration_category = serializers.SerializerMethodField()
+    category_display = serializers.CharField(source='get_category_display', read_only=True)
+    destination_details = DestinationSerializer(source='destination', read_only=True)
+    destination_name = serializers.CharField(source='destination.name', read_only=True)
+    city_code = serializers.CharField(source='destination.city_code', read_only=True)
+    country = serializers.CharField(source='destination.country', read_only=True)
 
     class Meta:
         model = Activity
         fields = [
             'id',
             'destination',
-            'destination_id',
+            'destination_name',
+            'destination_details',
+            'city_code',
+            'country',
             'name',
             'description',
             'category',
+            'category_display',
             'estimated_cost',
-            'cost_rating',
             'estimated_duration_minutes',
-            'duration_category',
             'rating',
             'image_url',
             'created_at',
-            'updated_at',
         ]
-        read_only_fields = ['id', 'created_at', 'updated_at', 'cost_rating', 'duration_category']
-
-    def get_cost_rating(self, obj):
-        return obj.cost_rating
-
-    def get_duration_category(self, obj):
-        return obj.duration_category
+        read_only_fields = ['id', 'created_at']

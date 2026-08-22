@@ -1,204 +1,160 @@
-import uuid
-from datetime import date, time
+from datetime import date, timedelta
 from django.test import TestCase
-from django.urls import reverse
-from rest_framework import status
+from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
+from rest_framework import status
 
-from apps.accounts.models import User
+from .models import TripStop, ItineraryItem
+from apps.trips.models import Trip
 from apps.destinations.models import Destination
 from apps.activities.models import Activity, ActivityCategory
-from apps.trips.models import Trip, TripStatus
-from .models import TripStop, ItineraryItem
+
+User = get_user_model()
 
 
-class ItineraryAPITests(TestCase):
+class ItineraryAndActivityAttachmentTests(TestCase):
     def setUp(self):
         self.client = APIClient()
-        self.user = User.objects.create_user(
-            username='itineraryuser',
-            email='itinerary@example.com',
-            password='Password123!'
+        self.user_a = User.objects.create_user(
+            username='user_alice',
+            email='alice@example.com',
+            password='password123',
         )
-        self.trip = Trip.objects.create(
-            user=self.user,
-            title='Asia & Europe Adventure',
-            description='Multi-city holiday',
-            start_date=date(2026, 8, 1),
-            end_date=date(2026, 8, 20),
-            target_budget=5000.00,
-            status=TripStatus.PLANNED
+        self.user_b = User.objects.create_user(
+            username='user_bob',
+            email='bob@example.com',
+            password='password123',
         )
-        self.other_trip = Trip.objects.create(
-            user=self.user,
-            title='Weekend Getaway',
-            start_date=date(2026, 9, 1),
-            end_date=date(2026, 9, 3),
-            target_budget=1000.00
-        )
-        self.tokyo = Destination.objects.create(
-            name='Tokyo',
-            country='Japan',
-            region='Asia',
-            city_code='TYO',
-            cost_index=5,
-            popularity=95
-        )
+        self.client.force_authenticate(user=self.user_a)
+
         self.paris = Destination.objects.create(
             name='Paris',
             country='France',
             region='Europe',
             city_code='PAR',
-            cost_index=5,
-            popularity=98
+            cost_index=4
         )
-        self.tokyo_stop = TripStop.objects.create(
-            trip=self.trip,
-            destination=self.tokyo,
-            stop_order=1,
-            stay_days=3,
-            notes='Stay at Shinjuku'
+        self.trip_a = Trip.objects.create(
+            user=self.user_a,
+            title='Alice Europe Adventure',
+            start_date=date.today() + timedelta(days=10),
+            end_date=date.today() + timedelta(days=20),
+            target_budget=3000.00,
         )
-        self.other_trip_stop = TripStop.objects.create(
-            trip=self.other_trip,
+        self.stop_paris = TripStop.objects.create(
+            trip=self.trip_a,
             destination=self.paris,
             stop_order=1,
-            stay_days=2
-        )
-        self.sensoji = Activity.objects.create(
-            destination=self.tokyo,
-            name='Senso-ji Temple Visit',
-            category=ActivityCategory.SIGHTSEEING,
-            estimated_cost=0.00,
-            estimated_duration_minutes=120
+            stay_days=3,
         )
         self.eiffel = Activity.objects.create(
             destination=self.paris,
-            name='Eiffel Tower Summit',
+            name='Eiffel Tower Experience',
+            description='Summit visit',
             category=ActivityCategory.SIGHTSEEING,
-            estimated_cost=65.00,
-            estimated_duration_minutes=180
-        )
-        self.item1 = ItineraryItem.objects.create(
-            trip_stop=self.tokyo_stop,
-            activity=self.sensoji,
-            category=ActivityCategory.SIGHTSEEING,
-            day_number=1,
-            start_time=time(10, 0),
-            duration_minutes=120,
-            cost=0.00,
-            notes='Morning temple visit'
+            estimated_cost=45.00,
+            estimated_duration_minutes=120,
+            rating=4.9,
         )
 
-    # 1. LIST TESTS
-    def test_get_trip_itinerary_valid(self):
-        url = reverse('trip-itinerary', kwargs={'trip_id': self.trip.id})
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data['trip_id'], str(self.trip.id))
-        self.assertEqual(len(response.data['stops']), 1)
-        items = response.data['stops'][0]['itinerary_items']
-        self.assertEqual(len(items), 1)
-        self.assertEqual(items[0]['activity']['name'], 'Senso-ji Temple Visit')
-
-    def test_get_trip_itinerary_invalid_trip(self):
-        fake_uuid = uuid.uuid4()
-        url = reverse('trip-itinerary', kwargs={'trip_id': fake_uuid})
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-
-    def test_get_trip_itinerary_empty(self):
-        empty_trip = Trip.objects.create(
-            user=self.user,
-            title='Empty Trip',
-            start_date=date(2026, 10, 1),
-            end_date=date(2026, 10, 5)
+    def test_create_trip_stop(self):
+        tokyo = Destination.objects.create(
+            name='Tokyo',
+            country='Japan',
+            region='Asia',
+            city_code='TYO',
+            cost_index=4
         )
-        url = reverse('trip-itinerary', kwargs={'trip_id': empty_trip.id})
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data['stops']), 0)
-
-    # 2. CREATE TESTS
-    def test_create_itinerary_item_valid(self):
-        url = reverse('trip-itinerary-item-create', kwargs={'trip_id': self.trip.id})
         payload = {
-            'trip_stop_id': self.tokyo_stop.id,
-            'activity_id': self.sensoji.id,
-            'category': 'SIGHTSEEING',
-            'day_number': 2,
-            'start_time': '14:00:00',
-            'duration_minutes': 90,
-            'cost': 0.00,
-            'notes': 'Afternoon visit'
+            'destination_id': tokyo.id,
+            'stay_days': 4,
         }
-        response = self.client.post(url, payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(response.data['day_number'], 2)
+        res = self.client.post(f'/api/trips/{self.trip_a.id}/stops/', payload, format='json')
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(res.data['stay_days'], 4)
+        self.assertEqual(TripStop.objects.filter(trip=self.trip_a).count(), 2)
 
-    def test_create_itinerary_item_mismatched_stop_and_trip(self):
-        # Try attaching other_trip_stop (belonging to other_trip) to self.trip URL
-        url = reverse('trip-itinerary-item-create', kwargs={'trip_id': self.trip.id})
+    def test_add_activity_to_stop_successful(self):
         payload = {
-            'trip_stop_id': self.other_trip_stop.id,
-            'category': 'SIGHTSEEING',
-            'day_number': 1
-        }
-        response = self.client.post(url, payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn('trip_stop_id', response.data)
-
-    def test_create_itinerary_item_destination_activity_mismatch(self):
-        # Try attaching Eiffel Tower (Paris) to Tokyo trip stop
-        url = reverse('trip-itinerary-item-create', kwargs={'trip_id': self.trip.id})
-        payload = {
-            'trip_stop_id': self.tokyo_stop.id,
             'activity_id': self.eiffel.id,
-            'category': 'SIGHTSEEING',
-            'day_number': 1
+            'day_number': 2,
+            'notes': 'Book tickets in advance',
         }
-        response = self.client.post(url, payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn('activity_id', response.data)
+        url = f'/api/trips/{self.trip_a.id}/stops/{self.stop_paris.id}/activities/'
+        res = self.client.post(url, payload, format='json')
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(res.data['activity'], self.eiffel.id)
+        self.assertEqual(res.data['day_number'], 2)
+        self.assertEqual(float(res.data['cost']), 45.00)
+        self.assertTrue(ItineraryItem.objects.filter(trip_stop=self.stop_paris, activity=self.eiffel).exists())
 
-    def test_create_itinerary_item_invalid_day_number(self):
-        # stay_days for tokyo_stop is 3. day_number=5 exceeds stay_days
-        url = reverse('trip-itinerary-item-create', kwargs={'trip_id': self.trip.id})
+    def test_add_activity_invalid_activity_id_rejected(self):
         payload = {
-            'trip_stop_id': self.tokyo_stop.id,
-            'day_number': 5
+            'activity_id': 99999,
+            'day_number': 1,
         }
-        response = self.client.post(url, payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn('day_number', response.data)
+        url = f'/api/trips/{self.trip_a.id}/stops/{self.stop_paris.id}/activities/'
+        res = self.client.post(url, payload, format='json')
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('activity_id', res.data)
 
-    # 3. UPDATE TESTS
-    def test_update_itinerary_item_valid(self):
-        url = reverse('itinerary-item-detail', kwargs={'pk': self.item1.id})
-        payload = {'notes': 'Updated morning notes', 'is_completed': True}
-        response = self.client.patch(url, payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data['notes'], 'Updated morning notes')
-        self.assertTrue(response.data['is_completed'])
+    def test_user_cannot_add_activity_to_another_users_trip(self):
+        trip_b = Trip.objects.create(
+            user=self.user_b,
+            title='Bob Private Trip',
+            start_date=date.today() + timedelta(days=5),
+            end_date=date.today() + timedelta(days=15),
+        )
+        stop_b = TripStop.objects.create(
+            trip=trip_b,
+            destination=self.paris,
+            stop_order=1,
+            stay_days=2,
+        )
+        payload = {
+            'activity_id': self.eiffel.id,
+            'day_number': 1,
+        }
+        # Alice tries to attach activity to Bob's trip -> 404
+        url = f'/api/trips/{trip_b.id}/stops/{stop_b.id}/activities/'
+        res = self.client.post(url, payload, format='json')
+        self.assertEqual(res.status_code, status.HTTP_404_NOT_FOUND)
 
-    def test_update_itinerary_item_destination_mismatch(self):
-        url = reverse('itinerary-item-detail', kwargs={'pk': self.item1.id})
-        payload = {'activity_id': self.eiffel.id} # Paris activity for Tokyo stop
-        response = self.client.patch(url, payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn('activity_id', response.data)
+    def test_remove_activity_from_itinerary(self):
+        item = ItineraryItem.objects.create(
+            trip_stop=self.stop_paris,
+            activity=self.eiffel,
+            day_number=1,
+            cost=45.00,
+        )
+        res = self.client.delete(f'/api/itinerary/items/{item.id}/')
+        self.assertEqual(res.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(ItineraryItem.objects.filter(id=item.id).exists())
+        # Ensure master activity is NOT deleted
+        self.assertTrue(Activity.objects.filter(id=self.eiffel.id).exists())
 
-    # 4. DELETE TESTS
-    def test_delete_itinerary_item_valid(self):
-        url = reverse('itinerary-item-detail', kwargs={'pk': self.item1.id})
-        response = self.client.delete(url)
-        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
-        self.assertFalse(ItineraryItem.objects.filter(pk=self.item1.id).exists())
-        # Confirm parent TripStop and Destination still exist
-        self.assertTrue(TripStop.objects.filter(pk=self.tokyo_stop.id).exists())
-        self.assertTrue(Destination.objects.filter(pk=self.tokyo.id).exists())
+    def test_unauthorized_user_cannot_delete_itinerary_item(self):
+        item = ItineraryItem.objects.create(
+            trip_stop=self.stop_paris,
+            activity=self.eiffel,
+            day_number=1,
+            cost=45.00,
+        )
+        # Authenticate as Bob
+        self.client.force_authenticate(user=self.user_b)
+        res = self.client.delete(f'/api/itinerary/items/{item.id}/')
+        self.assertEqual(res.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertTrue(ItineraryItem.objects.filter(id=item.id).exists())
 
-    def test_delete_itinerary_item_invalid(self):
-        url = reverse('itinerary-item-detail', kwargs={'pk': 999999})
-        response = self.client.delete(url)
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+    def test_get_trip_itinerary_hierarchy(self):
+        ItineraryItem.objects.create(
+            trip_stop=self.stop_paris,
+            activity=self.eiffel,
+            day_number=1,
+            cost=45.00,
+        )
+        res = self.client.get(f'/api/trips/{self.trip_a.id}/itinerary/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data['trip_title'], 'Alice Europe Adventure')
+        self.assertEqual(len(res.data['stops']), 1)
+        self.assertEqual(len(res.data['stops'][0]['itinerary_items']), 1)

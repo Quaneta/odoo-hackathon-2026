@@ -1,7 +1,7 @@
 from django.urls import path
-from .views import ActivityListAPIView, ActivityDetailAPIView
+from .views import ActivityListView, ActivityDetailView
 
 urlpatterns = [
-    path('', ActivityListAPIView.as_view(), name='activity-list'),
-    path('<int:pk>/', ActivityDetailAPIView.as_view(), name='activity-detail'),
+    path('', ActivityListView.as_view(), name='activity-list'),
+    path('<int:pk>/', ActivityDetailView.as_view(), name='activity-detail'),
 ]

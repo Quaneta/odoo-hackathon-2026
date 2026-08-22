@@ -3,11 +3,13 @@ from django.db.models import CheckConstraint, Q
 
 
 class ActivityCategory(models.TextChoices):
+    CULTURE = 'CULTURE', 'Culture'
+    FOOD = 'FOOD', 'Food & Dining'
+    ADVENTURE = 'ADVENTURE', 'Adventure'
+    SIGHTSEEING = 'SIGHTSEEING', 'Sightseeing'
+    RELAXATION = 'RELAXATION', 'Relaxation'
     LODGING = 'LODGING', 'Lodging'
     TRANSIT = 'TRANSIT', 'Transit'
-    FOOD = 'FOOD', 'Food & Dining'
-    SIGHTSEEING = 'SIGHTSEEING', 'Sightseeing'
-    ADVENTURE = 'ADVENTURE', 'Adventure'
     SHOPPING = 'SHOPPING', 'Shopping'
     OTHER = 'OTHER', 'Other'
 

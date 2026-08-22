@@ -152,12 +152,20 @@ export default function CitySearch() {
                       )}
                     </div>
 
-                    <button
-                      onClick={() => handlePlanTripToCity(dest)}
-                      style={styles.planBtn}
-                    >
-                      + Plan Trip Here
-                    </button>
+                    <div style={styles.cardActions}>
+                      <button
+                        onClick={() => navigate(`/discover/activities?destination=${dest.city_code || dest.name}`)}
+                        style={styles.exploreActivitiesBtn}
+                      >
+                        🎯 Explore Activities →
+                      </button>
+                      <button
+                        onClick={() => handlePlanTripToCity(dest)}
+                        style={styles.planBtn}
+                      >
+                        + Plan Trip Here
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -385,16 +393,32 @@ const styles = {
     fontWeight: 700,
     fontFamily: 'monospace',
   },
+  cardActions: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.4rem',
+    marginTop: '0.25rem',
+  },
+  exploreActivitiesBtn: {
+    backgroundColor: '#F3F4F6',
+    color: '#0F2C59',
+    border: '1px solid #D1D5DB',
+    borderRadius: '8px',
+    padding: '0.55rem',
+    fontSize: '0.85rem',
+    fontWeight: 600,
+    cursor: 'pointer',
+    transition: 'all 0.2s',
+  },
   planBtn: {
     backgroundColor: '#0F2C59',
     color: '#FFFFFF',
     border: 'none',
     borderRadius: '8px',
-    padding: '0.65rem',
-    fontSize: '0.875rem',
+    padding: '0.55rem',
+    fontSize: '0.85rem',
     fontWeight: 700,
     cursor: 'pointer',
-    marginTop: '0.25rem',
     transition: 'background-color 0.2s',
   },
 };

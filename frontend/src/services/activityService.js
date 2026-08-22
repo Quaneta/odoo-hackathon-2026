@@ -1,8 +1,15 @@
-import { apiFetch } from './api';
+import api from './api';
 
 export const activityService = {
-  async getActivities(cityId) {
-    // TODO: Connect to GET /api/activities/?city=${cityId}
-    return apiFetch(`/activities/?city=${cityId}`);
+  async getActivities(params = {}) {
+    const response = await api.get('/activities/', { params });
+    return response.data;
+  },
+
+  async getActivityById(id) {
+    const response = await api.get(`/activities/${id}/`);
+    return response.data;
   },
 };
+
+export default activityService;

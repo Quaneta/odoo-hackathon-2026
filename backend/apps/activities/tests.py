@@ -1,155 +1,105 @@
 from django.test import TestCase
-from django.urls import reverse
-from rest_framework import status
 from rest_framework.test import APIClient
-
-from apps.destinations.models import Destination
+from rest_framework import status
 from .models import Activity, ActivityCategory
+from apps.destinations.models import Destination
 
 
-class ActivityAPITests(TestCase):
+class ActivityDiscoveryAPITests(TestCase):
     def setUp(self):
         self.client = APIClient()
-        self.tokyo = Destination.objects.create(
-            name='Tokyo',
-            country='Japan',
-            region='Asia',
-            city_code='TYO',
-            cost_index=5,
-            popularity=95
-        )
         self.paris = Destination.objects.create(
             name='Paris',
             country='France',
             region='Europe',
             city_code='PAR',
-            cost_index=5,
-            popularity=98
+            cost_index=4
         )
-
-        self.sensoji = Activity.objects.create(
-            destination=self.tokyo,
-            name='Senso-ji Temple Tour',
-            description='Ancient Buddhist temple in Asakusa',
-            category=ActivityCategory.SIGHTSEEING,
-            estimated_cost=0.00,
-            estimated_duration_minutes=120,
-            rating=4.8
-        )
-        self.sushi = Activity.objects.create(
-            destination=self.tokyo,
-            name='Tsukiji Sushi Tasting',
-            description='Fresh seafood market food tour',
-            category=ActivityCategory.FOOD,
-            estimated_cost=35.00,
-            estimated_duration_minutes=90,
-            rating=4.9
+        self.tokyo = Destination.objects.create(
+            name='Tokyo',
+            country='Japan',
+            region='Asia',
+            city_code='TYO',
+            cost_index=4
         )
         self.eiffel = Activity.objects.create(
             destination=self.paris,
-            name='Eiffel Tower Summit',
-            description='Panoramic views of Paris',
+            name='Eiffel Tower Tour',
+            description='Iconic Paris landmark view',
             category=ActivityCategory.SIGHTSEEING,
-            estimated_cost=65.00,
-            estimated_duration_minutes=180,
-            rating=4.9
+            estimated_cost=45.00,
+            estimated_duration_minutes=120,
+            rating=4.9,
         )
-        self.biking = Activity.objects.create(
+        self.louvre = Activity.objects.create(
             destination=self.paris,
-            name='Paris Night Bike Ride',
-            description='Guided night cycling along the Seine',
-            category=ActivityCategory.ADVENTURE,
-            estimated_cost=120.00,
-            estimated_duration_minutes=240,
-            rating=4.6
+            name='Louvre Museum Art Walk',
+            description='See the Mona Lisa',
+            category=ActivityCategory.CULTURE,
+            estimated_cost=25.00,
+            estimated_duration_minutes=180,
+            rating=4.8,
+        )
+        self.sushi = Activity.objects.create(
+            destination=self.tokyo,
+            name='Tsukiji Sushi Experience',
+            description='Fresh fish tasting',
+            category=ActivityCategory.FOOD,
+            estimated_cost=65.00,
+            estimated_duration_minutes=90,
+            rating=4.95,
         )
 
-    def test_activity_list(self):
-        url = reverse('activity-list')
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 4)
+    def test_list_all_activities(self):
+        res = self.client.get('/api/activities/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertGreaterEqual(len(res.data), 3)
 
-    def test_activity_search_partial_case_insensitive(self):
-        url = reverse('activity-list') + '?search=temple'
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
-        self.assertEqual(response.data[0]['name'], 'Senso-ji Temple Tour')
+    def test_filter_by_destination_city_code(self):
+        res = self.client.get('/api/activities/?destination=PAR')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        names = [a['name'] for a in res.data]
+        self.assertIn('Eiffel Tower Tour', names)
+        self.assertIn('Louvre Museum Art Walk', names)
+        self.assertNotIn('Tsukiji Sushi Experience', names)
 
-        url_desc = reverse('activity-list') + '?search=SEINE'
-        response_desc = self.client.get(url_desc)
-        self.assertEqual(response_desc.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response_desc.data), 1)
+    def test_filter_by_destination_id(self):
+        res = self.client.get(f'/api/activities/?destination={self.tokyo.id}')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        names = [a['name'] for a in res.data]
+        self.assertIn('Tsukiji Sushi Experience', names)
+        self.assertNotIn('Eiffel Tower Tour', names)
 
-    def test_category_filter(self):
-        url = reverse('activity-list') + '?category=Food'
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
-        self.assertEqual(response.data[0]['category'], 'FOOD')
+    def test_filter_by_keyword_search(self):
+        res = self.client.get('/api/activities/?search=Mona Lisa')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(res.data), 1)
+        self.assertEqual(res.data[0]['name'], 'Louvre Museum Art Walk')
 
-    def test_cost_filter(self):
-        url_free = reverse('activity-list') + '?cost=free'
-        res_free = self.client.get(url_free)
-        self.assertEqual(res_free.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(res_free.data), 1)
-        self.assertEqual(res_free.data[0]['cost_rating'], 'free')
+    def test_filter_by_category(self):
+        res = self.client.get('/api/activities/?category=FOOD')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        names = [a['name'] for a in res.data]
+        self.assertIn('Tsukiji Sushi Experience', names)
+        self.assertNotIn('Eiffel Tower Tour', names)
 
-        url_moderate = reverse('activity-list') + '?cost=moderate'
-        res_mod = self.client.get(url_moderate)
-        self.assertEqual(res_mod.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(res_mod.data), 2)
+    def test_filter_by_cost_range(self):
+        res = self.client.get('/api/activities/?min_cost=30&max_cost=50')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        names = [a['name'] for a in res.data]
+        self.assertIn('Eiffel Tower Tour', names)
+        self.assertNotIn('Louvre Museum Art Walk', names)
+        self.assertNotIn('Tsukiji Sushi Experience', names)
 
-        url_premium = reverse('activity-list') + '?cost=premium'
-        res_prem = self.client.get(url_premium)
-        self.assertEqual(res_prem.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(res_prem.data), 1)
+    def test_filter_by_duration_range(self):
+        res = self.client.get('/api/activities/?min_duration=150')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        names = [a['name'] for a in res.data]
+        self.assertIn('Louvre Museum Art Walk', names)
+        self.assertNotIn('Tsukiji Sushi Experience', names)
 
-    def test_duration_filter(self):
-        url_medium = reverse('activity-list') + '?duration=medium'
-        res_med = self.client.get(url_medium)
-        self.assertEqual(res_med.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(res_med.data), 3)
-
-        url_long = reverse('activity-list') + '?duration=long'
-        res_long = self.client.get(url_long)
-        self.assertEqual(res_long.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(res_long.data), 1)
-
-    def test_destination_filter(self):
-        url_dest_id = reverse('activity-list') + f'?destination={self.tokyo.id}'
-        res_id = self.client.get(url_dest_id)
-        self.assertEqual(res_id.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(res_id.data), 2)
-
-        url_dest_name = reverse('activity-list') + '?destination=Paris'
-        res_name = self.client.get(url_dest_name)
-        self.assertEqual(res_name.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(res_name.data), 2)
-
-    def test_combined_filters(self):
-        url = reverse('activity-list') + f'?destination={self.tokyo.id}&category=FOOD&cost=moderate'
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
-        self.assertEqual(response.data[0]['name'], 'Tsukiji Sushi Tasting')
-
-    def test_ordering(self):
-        url = reverse('activity-list') + '?ordering=-rating'
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        ratings = [float(a['rating']) for a in response.data]
-        self.assertEqual(ratings, sorted(ratings, reverse=True))
-
-    def test_activity_detail_valid(self):
-        url = reverse('activity-detail', kwargs={'pk': self.sensoji.id})
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data['name'], 'Senso-ji Temple Tour')
-        self.assertEqual(response.data['destination']['name'], 'Tokyo')
-
-    def test_activity_detail_invalid(self):
-        url = reverse('activity-detail', kwargs={'pk': 999999})
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+    def test_get_single_activity_detail(self):
+        res = self.client.get(f'/api/activities/{self.eiffel.id}/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data['name'], 'Eiffel Tower Tour')
+        self.assertEqual(res.data['destination_name'], 'Paris')

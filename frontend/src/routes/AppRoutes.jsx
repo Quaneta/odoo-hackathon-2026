@@ -9,6 +9,7 @@ import CreateTrip from '../pages/trips/CreateTrip';
 import EditTrip from '../pages/trips/EditTrip';
 import TripDetails from '../pages/trips/TripDetails';
 import CitySearch from '../pages/discovery/CitySearch';
+import ActivitySearch from '../pages/discovery/ActivitySearch';
 import ProtectedRoute from '../components/ProtectedRoute';
 import useAuth from '../hooks/useAuth';
 
@@ -92,6 +93,22 @@ export default function AppRoutes() {
         element={
           <ProtectedRoute>
             <CitySearch />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/discover/activities"
+        element={
+          <ProtectedRoute>
+            <ActivitySearch />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/activities"
+        element={
+          <ProtectedRoute>
+            <ActivitySearch />
           </ProtectedRoute>
         }
       />

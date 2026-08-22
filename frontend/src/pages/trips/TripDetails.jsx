@@ -2,35 +2,46 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Navbar from '../../components/layout/Navbar';
 import tripService from '../../services/tripService';
+import itineraryService from '../../services/itineraryService';
 
 export default function TripDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
 
   const [trip, setTrip] = useState(null);
+  const [itinerary, setItinerary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [toastMessage, setToastMessage] = useState('');
 
-  // Delete modal state
+  // Delete trip modal state
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
 
-  useEffect(() => {
-    async function fetchTripDetails() {
-      try {
-        setLoading(true);
-        setError('');
-        const data = await tripService.getTripById(id);
-        setTrip(data);
-      } catch (err) {
-        console.error('Error fetching trip details:', err);
-        setError('Could not load trip details. It may not exist or you do not have permission to view it.');
-      } finally {
-        setLoading(false);
-      }
-    }
+  // Remove activity modal state
+  const [activityToRemove, setActivityToRemove] = useState(null);
+  const [removingActivity, setRemovingActivity] = useState(false);
 
+  const fetchTripDetails = async () => {
+    try {
+      setLoading(true);
+      setError('');
+      const [tripData, itineraryData] = await Promise.all([
+        tripService.getTripById(id),
+        itineraryService.getTripItinerary(id).catch(() => null),
+      ]);
+      setTrip(tripData);
+      setItinerary(itineraryData);
+    } catch (err) {
+      console.error('Error fetching trip details:', err);
+      setError('Could not load trip details. It may not exist or you do not have permission to view it.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     if (id) fetchTripDetails();
   }, [id]);
 
@@ -47,6 +58,24 @@ export default function TripDetails() {
       setDeleteError('Failed to delete trip. Please try again.');
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const handleRemoveActivityConfirm = async () => {
+    if (!activityToRemove) return;
+    setRemovingActivity(true);
+    try {
+      await itineraryService.removeActivityFromItinerary(activityToRemove.id);
+      setToastMessage('✓ Activity removed from itinerary.');
+      setTimeout(() => setToastMessage(''), 3000);
+      setActivityToRemove(null);
+      // Refresh itinerary
+      fetchTripDetails();
+    } catch (err) {
+      console.error('Error removing activity:', err);
+      alert('Failed to remove activity. Please try again.');
+    } finally {
+      setRemovingActivity(false);
     }
   };
 
@@ -88,6 +117,7 @@ export default function TripDetails() {
   const targetBudget = parseFloat(trip?.target_budget || 0);
   const actualExpenses = parseFloat(trip?.total_actual_expenses || 0);
   const remainingBudget = Math.max(0, targetBudget - actualExpenses);
+  const stops = itinerary?.stops || [];
 
   return (
     <div style={styles.page}>
@@ -101,6 +131,8 @@ export default function TripDetails() {
               ← Back to My Trips
             </Link>
           </div>
+
+          {toastMessage && <div style={styles.toast}>{toastMessage}</div>}
 
           {loading ? (
             <div style={styles.loadingBox}>
@@ -151,6 +183,12 @@ export default function TripDetails() {
                       ✏️ Edit Trip Details
                     </button>
                     <button
+                      onClick={() => navigate(`/discover/activities`)}
+                      style={styles.exploreActBtn}
+                    >
+                      🎯 Discover Activities
+                    </button>
+                    <button
                       onClick={() => setShowDeleteModal(true)}
                       style={styles.deleteBtn}
                     >
@@ -189,44 +227,145 @@ export default function TripDetails() {
                 <div style={styles.statCard}>
                   <span style={styles.statEmoji}>📍</span>
                   <div>
-                    <div style={styles.statValue}>{trip.stops_count || 0}</div>
-                    <div style={styles.statLabel}>Itinerary Stops</div>
+                    <div style={styles.statValue}>{stops.length || trip.stops_count || 0}</div>
+                    <div style={styles.statLabel}>City Stops</div>
                   </div>
                 </div>
               </section>
 
-              {/* Main Content Layout */}
-              <div style={styles.contentGrid}>
-                {/* Description & Overview */}
+              {/* Overview & Description */}
+              {trip.description && (
                 <div style={styles.card}>
                   <h3 style={styles.cardTitle}>Trip Overview & Notes</h3>
-                  <p style={styles.cardText}>
-                    {trip.description ? trip.description : 'No notes or description provided for this trip yet.'}
-                  </p>
+                  <p style={styles.cardText}>{trip.description}</p>
+                </div>
+              )}
+
+              {/* Itinerary Stops & Scheduled Activities */}
+              <section style={styles.itinerarySection}>
+                <div style={styles.sectionHeader}>
+                  <div>
+                    <h2 style={styles.sectionTitle}>Itinerary & Scheduled Activities 🗓️</h2>
+                    <p style={styles.sectionSubtitle}>
+                      Manage city stops and day-by-day activities attached to this journey.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => navigate('/discover/activities')}
+                    style={styles.addActivitiesCta}
+                  >
+                    + Discover & Add Activities
+                  </button>
                 </div>
 
-                {/* Itinerary & Destination Explorer Quick Callout */}
-                <div style={styles.card}>
-                  <h3 style={styles.cardTitle}>Destinations & Itinerary</h3>
-                  <p style={styles.cardText}>
-                    Explore world cities or construct day-by-day itineraries to organize your schedule.
-                  </p>
-                  <div style={styles.ctaRow}>
-                    <button
-                      onClick={() => navigate('/discover')}
-                      style={styles.secondaryBtn}
-                    >
-                      🌍 Discover Cities
-                    </button>
+                {stops.length === 0 ? (
+                  <div style={styles.emptyStopsCard}>
+                    <div style={styles.emptyIcon}>📍</div>
+                    <h4 style={styles.emptyTitle}>No city stops added yet</h4>
+                    <p style={styles.emptyText}>
+                      Discover destinations or browse curated activities to start filling your daily itinerary.
+                    </p>
+                    <div style={styles.emptyActions}>
+                      <button
+                        onClick={() => navigate('/discover')}
+                        style={styles.secondaryBtn}
+                      >
+                        🌍 Browse Destinations
+                      </button>
+                      <button
+                        onClick={() => navigate('/discover/activities')}
+                        style={styles.primaryBtn}
+                      >
+                        🎯 Browse Activities
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </div>
+                ) : (
+                  <div style={styles.stopsList}>
+                    {stops.map((stop) => (
+                      <div key={stop.id} style={styles.stopCard}>
+                        {/* Stop Header */}
+                        <div style={styles.stopHeader}>
+                          <div>
+                            <span style={styles.stopBadge}>Stop {stop.stop_order}</span>
+                            <h3 style={styles.stopCityName}>
+                              {stop.destination_details?.name || 'City'}
+                              {stop.destination_details?.country ? `, ${stop.destination_details.country}` : ''}
+                            </h3>
+                            <span style={styles.stopMeta}>
+                              ⏱️ Stay Duration: {stop.stay_days} {stop.stay_days === 1 ? 'day' : 'days'}
+                            </span>
+                          </div>
+
+                          <button
+                            onClick={() =>
+                              navigate(
+                                `/discover/activities?destination=${stop.destination_details?.city_code || stop.destination_details?.name}`
+                              )
+                            }
+                            style={styles.stopAddActBtn}
+                          >
+                            + Add Activities in {stop.destination_details?.name}
+                          </button>
+                        </div>
+
+                        {/* Stop Itinerary Items */}
+                        <div style={styles.itemsContainer}>
+                          {(!stop.itinerary_items || stop.itinerary_items.length === 0) ? (
+                            <div style={styles.noItemsNotice}>
+                              <span>No activities scheduled for this stop yet.</span>
+                              <Link
+                                to={`/discover/activities?destination=${stop.destination_details?.city_code || stop.destination_details?.name}`}
+                                style={styles.browseLink}
+                              >
+                                Find activities in {stop.destination_details?.name} →
+                              </Link>
+                            </div>
+                          ) : (
+                            <div style={styles.itemsList}>
+                              {stop.itinerary_items.map((item) => (
+                                <div key={item.id} style={styles.itemRow}>
+                                  <div style={styles.itemDayBadge}>
+                                    Day {item.day_number}
+                                  </div>
+
+                                  <div style={styles.itemDetails}>
+                                    <div style={styles.itemName}>
+                                      {item.display_name}
+                                    </div>
+                                    <div style={styles.itemMeta}>
+                                      <span>🏷️ {item.category}</span>
+                                      {item.start_time && <span>⏰ {item.start_time.slice(0, 5)}</span>}
+                                      <span>⏱️ {item.duration_minutes}m</span>
+                                      <span>💰 ${parseFloat(item.cost || 0).toFixed(2)}</span>
+                                      {item.notes && <span style={styles.itemNotes}>📝 {item.notes}</span>}
+                                    </div>
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => setActivityToRemove(item)}
+                                    style={styles.removeActBtn}
+                                    title="Remove from itinerary"
+                                  >
+                                    🗑️ Remove
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
             </>
           ) : null}
         </div>
       </main>
 
-      {/* Delete Confirmation Modal */}
+      {/* Delete Trip Confirmation Modal */}
       {showDeleteModal && (
         <div style={styles.modalOverlay}>
           <div style={styles.modalCard}>
@@ -260,6 +399,39 @@ export default function TripDetails() {
           </div>
         </div>
       )}
+
+      {/* Remove Activity Confirmation Modal */}
+      {activityToRemove && (
+        <div style={styles.modalOverlay}>
+          <div style={styles.modalCard}>
+            <div style={styles.modalIcon}>🗑️</div>
+            <h3 style={styles.modalTitle}>Remove Activity</h3>
+            <p style={styles.modalText}>
+              Remove <strong>"{activityToRemove.display_name}"</strong> (Day {activityToRemove.day_number}) from your itinerary?
+              The master activity will remain available in Activity Discovery.
+            </p>
+
+            <div style={styles.modalActions}>
+              <button
+                type="button"
+                onClick={() => setActivityToRemove(null)}
+                style={styles.cancelBtn}
+                disabled={removingActivity}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleRemoveActivityConfirm}
+                style={styles.confirmDeleteBtn}
+                disabled={removingActivity}
+              >
+                {removingActivity ? 'Removing...' : 'Remove Activity'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -279,16 +451,25 @@ const styles = {
     margin: '0 auto',
     display: 'flex',
     flexDirection: 'column',
-    gap: '1.5rem',
+    gap: '1.75rem',
   },
   navHeader: {
-    marginBottom: '0.5rem',
+    marginBottom: '0.25rem',
   },
   backLink: {
     color: '#00A896',
     textDecoration: 'none',
     fontWeight: 600,
     fontSize: '0.9rem',
+  },
+  toast: {
+    backgroundColor: '#ECFDF5',
+    color: '#065F46',
+    border: '1px solid #A7F3D0',
+    borderRadius: '8px',
+    padding: '0.85rem 1.25rem',
+    fontSize: '0.9rem',
+    fontWeight: 600,
   },
   loadingBox: {
     backgroundColor: '#FFFFFF',
@@ -312,7 +493,18 @@ const styles = {
     borderRadius: '8px',
     fontWeight: 600,
     textDecoration: 'none',
-    marginTop: '1rem',
+    cursor: 'pointer',
+    border: 'none',
+  },
+  secondaryBtn: {
+    backgroundColor: '#00A896',
+    color: '#FFFFFF',
+    border: 'none',
+    borderRadius: '8px',
+    padding: '0.75rem 1.5rem',
+    fontSize: '0.9rem',
+    fontWeight: 600,
+    cursor: 'pointer',
   },
   heroBanner: {
     borderRadius: '20px',
@@ -379,6 +571,16 @@ const styles = {
     cursor: 'pointer',
     boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
   },
+  exploreActBtn: {
+    backgroundColor: '#00A896',
+    color: '#FFFFFF',
+    border: 'none',
+    borderRadius: '8px',
+    padding: '0.65rem 1.25rem',
+    fontSize: '0.9rem',
+    fontWeight: 700,
+    cursor: 'pointer',
+  },
   deleteBtn: {
     backgroundColor: 'rgba(239, 68, 68, 0.9)',
     color: '#FFFFFF',
@@ -417,11 +619,6 @@ const styles = {
     color: '#6B7280',
     fontWeight: 500,
   },
-  contentGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-    gap: '1.5rem',
-  },
   card: {
     backgroundColor: '#FFFFFF',
     borderRadius: '16px',
@@ -438,19 +635,197 @@ const styles = {
     color: '#4B5563',
     fontSize: '0.95rem',
     lineHeight: 1.5,
-    margin: '0 0 1.25rem 0',
+    margin: 0,
   },
-  ctaRow: {
+  itinerarySection: {
     display: 'flex',
-    gap: '0.75rem',
+    flexDirection: 'column',
+    gap: '1.25rem',
   },
-  secondaryBtn: {
-    backgroundColor: '#00A896',
+  sectionHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    flexWrap: 'wrap',
+    gap: '1rem',
+  },
+  sectionTitle: {
+    color: '#0F2C59',
+    fontSize: '1.4rem',
+    fontWeight: 700,
+    margin: '0 0 0.25rem 0',
+  },
+  sectionSubtitle: {
+    color: '#6B7280',
+    fontSize: '0.9rem',
+    margin: 0,
+  },
+  addActivitiesCta: {
+    backgroundColor: '#0F2C59',
     color: '#FFFFFF',
     border: 'none',
     borderRadius: '8px',
     padding: '0.65rem 1.25rem',
     fontSize: '0.9rem',
+    fontWeight: 700,
+    cursor: 'pointer',
+  },
+  emptyStopsCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: '16px',
+    padding: '3.5rem 2rem',
+    textAlign: 'center',
+    boxShadow: '0 2px 10px rgba(0, 0, 0, 0.04)',
+  },
+  emptyIcon: {
+    fontSize: '3rem',
+    marginBottom: '1rem',
+  },
+  emptyTitle: {
+    color: '#0F2C59',
+    fontSize: '1.3rem',
+    fontWeight: 700,
+    marginBottom: '0.5rem',
+  },
+  emptyText: {
+    color: '#6B7280',
+    fontSize: '0.95rem',
+    maxWidth: '450px',
+    margin: '0 auto 1.5rem',
+  },
+  emptyActions: {
+    display: 'flex',
+    justifyContent: 'center',
+    gap: '1rem',
+  },
+  stopsList: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '1.5rem',
+  },
+  stopCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: '16px',
+    padding: '1.75rem',
+    boxShadow: '0 4px 15px rgba(15, 44, 89, 0.05)',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '1.25rem',
+  },
+  stopHeader: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    borderBottom: '1px solid #F3F4F6',
+    paddingBottom: '1rem',
+    flexWrap: 'wrap',
+    gap: '1rem',
+  },
+  stopBadge: {
+    display: 'inline-block',
+    backgroundColor: '#E0F2FE',
+    color: '#0369A1',
+    padding: '0.2rem 0.6rem',
+    borderRadius: '12px',
+    fontSize: '0.75rem',
+    fontWeight: 700,
+    marginBottom: '0.35rem',
+  },
+  stopCityName: {
+    color: '#0F2C59',
+    fontSize: '1.35rem',
+    fontWeight: 800,
+    margin: '0 0 0.25rem 0',
+  },
+  stopMeta: {
+    fontSize: '0.85rem',
+    color: '#6B7280',
+    fontWeight: 500,
+  },
+  stopAddActBtn: {
+    backgroundColor: '#F3F4F6',
+    color: '#0F2C59',
+    border: '1px solid #D1D5DB',
+    borderRadius: '8px',
+    padding: '0.5rem 1rem',
+    fontSize: '0.85rem',
+    fontWeight: 600,
+    cursor: 'pointer',
+  },
+  itemsContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  noItemsNotice: {
+    padding: '1.25rem',
+    backgroundColor: '#F9FAFB',
+    borderRadius: '10px',
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    fontSize: '0.9rem',
+    color: '#6B7280',
+    flexWrap: 'wrap',
+    gap: '0.5rem',
+  },
+  browseLink: {
+    color: '#00A896',
+    fontWeight: 600,
+    textDecoration: 'none',
+  },
+  itemsList: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.75rem',
+  },
+  itemRow: {
+    display: 'flex',
+    alignItems: 'center',
+    backgroundColor: '#F9FAFB',
+    borderRadius: '10px',
+    padding: '0.85rem 1.25rem',
+    gap: '1rem',
+    border: '1px solid #E5E7EB',
+  },
+  itemDayBadge: {
+    backgroundColor: '#0F2C59',
+    color: '#FFFFFF',
+    fontWeight: 800,
+    fontSize: '0.8rem',
+    padding: '0.4rem 0.75rem',
+    borderRadius: '6px',
+    whiteSpace: 'nowrap',
+  },
+  itemDetails: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '0.2rem',
+    flex: 1,
+  },
+  itemName: {
+    fontSize: '1rem',
+    fontWeight: 700,
+    color: '#0F2C59',
+  },
+  itemMeta: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: '0.85rem',
+    fontSize: '0.8rem',
+    color: '#4B5563',
+  },
+  itemNotes: {
+    fontStyle: 'italic',
+    color: '#6B7280',
+  },
+  removeActBtn: {
+    backgroundColor: '#FEF2F2',
+    color: '#DC2626',
+    border: '1px solid #FECACA',
+    borderRadius: '6px',
+    padding: '0.4rem 0.75rem',
+    fontSize: '0.8rem',
     fontWeight: 600,
     cursor: 'pointer',
   },
