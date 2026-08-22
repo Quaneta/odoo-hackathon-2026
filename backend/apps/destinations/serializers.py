@@ -3,7 +3,7 @@ from .models import Destination
 
 
 class DestinationSerializer(serializers.ModelSerializer):
-    cost_rating = serializers.ReadOnlyField()
+    cost_rating = serializers.SerializerMethodField()
 
     class Meta:
         model = Destination
@@ -20,4 +20,10 @@ class DestinationSerializer(serializers.ModelSerializer):
             'latitude',
             'longitude',
             'image_url',
+            'created_at',
+            'updated_at',
         ]
+        read_only_fields = ['id', 'cost_rating', 'created_at', 'updated_at']
+
+    def get_cost_rating(self, obj):
+        return obj.cost_rating

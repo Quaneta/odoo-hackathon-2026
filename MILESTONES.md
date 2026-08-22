@@ -29,7 +29,7 @@ This document serves as the primary coordination dashboard for developers, desig
 | **M6** | Itinerary Builder (Core) | 🔴 NOT STARTED | Critical | M3, M4, M5 |
 | **M7** | Itinerary View | 🔴 NOT STARTED | High | M6 |
 | **M8** | Budget & Cost Breakdown | 🔴 NOT STARTED | High | M6 |
-| **M9** | Calendar / Timeline | 🔴 NOT STARTED | Medium | M6, M7 |
+| **M9** | Calendar / Timeline | 🟢 COMPLETED | Medium | M6, M7 |
 | **M10** | Public Sharing | 🔴 NOT STARTED | Medium | M7 |
 | **M11** | Profile / Settings | 🟢 COMPLETED | Medium | M1 |
 | **M12** | Admin / Analytics (Optional) | 🔴 NOT STARTED | Low | M1, M2 |
@@ -242,20 +242,20 @@ This document serves as the primary coordination dashboard for developers, desig
 ---
 
 ### MILESTONE 9 — Calendar / Timeline
-* **Status**: 🔴 NOT STARTED
+* **Status**: 🟢 COMPLETED
 * **Owner**: Frontend Team
 * **Priority**: Medium
 * **Dependencies**: Milestone 6, Milestone 7
 
 #### Tasks:
-- [ ] Build visual Calendar view (`src/pages/calendar/TripCalendar.jsx`)
-- [ ] Implement horizontal Timeline Gantt chart showing city stay durations
-- [ ] Implement day expansion drawer to view scheduled activities
-- [ ] Color-code timeline bars by city destination
-- [ ] Support quick date adjustment handles if supported by router state
+- [x] Build visual Calendar view (`src/pages/calendar/TripCalendar.jsx`)
+- [x] Implement horizontal Timeline Gantt chart showing city stay durations
+- [x] Implement day expansion drawer to view scheduled activities
+- [x] Color-code timeline bars by city destination
+- [x] Support quick date adjustment handles via direct navigation to Itinerary Builder
 
 #### Acceptance Criteria:
-- [ ] Calendar and timeline accurately represent all city stops, travel transitions, and daily activities.
+- [x] Calendar and timeline accurately represent all city stops, travel transitions, and daily activities.
 
 ---
 

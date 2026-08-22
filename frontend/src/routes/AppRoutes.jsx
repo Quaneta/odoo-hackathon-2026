@@ -12,6 +12,7 @@ import CitySearch from '../pages/discovery/CitySearch';
 import ActivitySearch from '../pages/discovery/ActivitySearch';
 import ItineraryBuilder from '../pages/itinerary/ItineraryBuilder';
 import ItineraryView from '../pages/itinerary/ItineraryView';
+import TripCalendar from '../pages/calendar/TripCalendar';
 import UserProfile from '../pages/profile/UserProfile';
 import BudgetPlanner from '../pages/budget/BudgetPlanner';
 import PublicItinerary from '../pages/shared/PublicItinerary';
@@ -160,6 +161,22 @@ export default function AppRoutes() {
         element={
           <ProtectedRoute>
             <ItineraryView />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/calendar/:tripId"
+        element={
+          <ProtectedRoute>
+            <TripCalendar />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/trips/:id/calendar"
+        element={
+          <ProtectedRoute>
+            <TripCalendar />
           </ProtectedRoute>
         }
       />

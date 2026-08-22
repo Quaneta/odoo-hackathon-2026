@@ -290,16 +290,16 @@ export default function TripDetails() {
                   </div>
                   <div style={styles.headerBtnGroup}>
                     <button
-                      onClick={() => navigate(`/itinerary/${trip.id}`)}
+                      onClick={() => navigate(`/trips/${trip.id}/calendar`)}
                       style={styles.openBuilderCta}
                     >
-                      ⚡ Open Itinerary Builder
+                      📅 Calendar & Timeline
                     </button>
                     <button
-                      onClick={() => navigate('/discover/activities')}
+                      onClick={() => navigate(`/itinerary/${trip.id}`)}
                       style={styles.addActivitiesCta}
                     >
-                      + Discover Activities
+                      ⚡ Edit Itinerary Builder
                     </button>
                   </div>
                 </div>
