@@ -203,21 +203,21 @@ This document serves as the primary coordination dashboard for developers, desig
 ---
 
 ### MILESTONE 7 — Itinerary View
-* **Status**: 🔴 NOT STARTED
+* **Status**: 🟢 COMPLETED
 * **Owner**: Frontend Team
 * **Priority**: High
 * **Dependencies**: Milestone 6
 
 #### Tasks:
-- [ ] Build clean, read-only Itinerary Summary View (`src/pages/itinerary/ItineraryView.jsx`)
-- [ ] Design city-grouped accordion / tabbed layout
-- [ ] Render chronological activity blocks with icons, times, locations, and costs
-- [ ] Provide print-friendly CSS stylesheet layout
-- [ ] Implement list vs timeline view toggle switch
+- [x] Build clean, read-only Itinerary Summary View (`src/pages/itinerary/ItineraryView.jsx`)
+- [x] Design city-grouped accordion / tabbed layout
+- [x] Render chronological activity blocks with icons, times, locations, and costs
+- [x] Provide print-friendly CSS stylesheet layout
+- [x] Implement list vs timeline view toggle switch
 
 #### Acceptance Criteria:
-- [ ] The view accurately reflects all city stops, dates, and activity items from the builder.
-- [ ] Layout is clean, readable, and printable.
+- [x] The view accurately reflects all city stops, dates, and activity items from the builder.
+- [x] Layout is clean, readable, and printable.
 
 ---
 

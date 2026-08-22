@@ -177,10 +177,16 @@ export default function TripDetails() {
 
                   <div style={styles.heroActions}>
                     <button
+                      onClick={() => navigate(`/itinerary/${trip.id}/view`)}
+                      style={styles.viewSummaryBtn}
+                    >
+                      📋 View Itinerary
+                    </button>
+                    <button
                       onClick={() => navigate(`/itinerary/${trip.id}`)}
                       style={styles.builderBtn}
                     >
-                      ⚡ Open Itinerary Builder
+                      ⚡ Builder
                     </button>
                     <button
                       onClick={() => navigate(`/trips/${trip.id}/edit`)}
@@ -573,6 +579,17 @@ const styles = {
     display: 'flex',
     flexWrap: 'wrap',
     gap: '0.85rem',
+  },
+  viewSummaryBtn: {
+    backgroundColor: '#FFFFFF',
+    color: '#0F2C59',
+    border: 'none',
+    borderRadius: '8px',
+    padding: '0.65rem 1.25rem',
+    fontSize: '0.9rem',
+    fontWeight: 800,
+    cursor: 'pointer',
+    boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
   },
   builderBtn: {
     backgroundColor: '#F86F03',

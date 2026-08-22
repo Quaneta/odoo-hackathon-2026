@@ -11,6 +11,7 @@ import TripDetails from '../pages/trips/TripDetails';
 import CitySearch from '../pages/discovery/CitySearch';
 import ActivitySearch from '../pages/discovery/ActivitySearch';
 import ItineraryBuilder from '../pages/itinerary/ItineraryBuilder';
+import ItineraryView from '../pages/itinerary/ItineraryView';
 import ProtectedRoute from '../components/ProtectedRoute';
 import useAuth from '../hooks/useAuth';
 
@@ -110,6 +111,30 @@ export default function AppRoutes() {
         element={
           <ProtectedRoute>
             <ItineraryBuilder />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/itinerary/:tripId/view"
+        element={
+          <ProtectedRoute>
+            <ItineraryView />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/trips/:id/itinerary/view"
+        element={
+          <ProtectedRoute>
+            <ItineraryView />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/trips/:id/view"
+        element={
+          <ProtectedRoute>
+            <ItineraryView />
           </ProtectedRoute>
         }
       />

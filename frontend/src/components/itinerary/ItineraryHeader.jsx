@@ -43,6 +43,13 @@ export default function ItineraryHeader({ itinerary, loading, onRefresh }) {
 
         <div style={styles.topActions}>
           <button
+            onClick={() => navigate(`/itinerary/${itinerary.trip_id}/view`)}
+            style={styles.actionBtnOutline}
+            title="Open clean read-only summary"
+          >
+            👀 View Itinerary Summary
+          </button>
+          <button
             onClick={() => navigate('/discover/activities')}
             style={styles.actionBtnOutline}
             title="Browse more activities"
@@ -53,7 +60,7 @@ export default function ItineraryHeader({ itinerary, loading, onRefresh }) {
             onClick={() => navigate(`/trips/${itinerary.trip_id}`)}
             style={styles.actionBtnPrimary}
           >
-            View Trip Details
+            Trip Details
           </button>
         </div>
       </div>
