@@ -61,6 +61,15 @@ export default function Navbar({ onPlanNewTrip }) {
             >
               Discover
             </Link>
+            <Link
+              to="/profile"
+              style={{
+                ...styles.link,
+                ...(isActive('/profile') || isActive('/settings') ? styles.activeLink : {}),
+              }}
+            >
+              Profile
+            </Link>
           </div>
         )}
 
@@ -77,14 +86,28 @@ export default function Navbar({ onPlanNewTrip }) {
               </button>
 
               <div style={styles.userMenu}>
-                <div style={styles.avatar}>
-                  {user?.first_name ? user.first_name[0].toUpperCase() : user?.username?.[0]?.toUpperCase() || 'U'}
-                </div>
-                <div style={styles.userMeta}>
-                  <span style={styles.userName}>
-                    {user?.first_name || user?.username || 'Explorer'}
-                  </span>
-                </div>
+                <Link to="/profile" id="navbar-profile-link" style={styles.userMenuLink}>
+                  <div style={styles.avatar}>
+                    {user?.avatar_url ? (
+                      <img
+                        src={user.avatar_url}
+                        alt={user?.full_name || user?.first_name || 'User'}
+                        onError={(e) => { e.target.style.display = 'none'; }}
+                        style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }}
+                      />
+                    ) : null}
+                    {!user?.avatar_url && (
+                      user?.first_name
+                        ? user.first_name[0].toUpperCase()
+                        : (user?.full_name ? user.full_name[0].toUpperCase() : (user?.username?.[0]?.toUpperCase() || 'U'))
+                    )}
+                  </div>
+                  <div style={styles.userMeta}>
+                    <span style={styles.userName}>
+                      {user?.full_name || (user?.first_name ? `${user.first_name} ${user.last_name || ''}`.trim() : user?.username || 'Explorer')}
+                    </span>
+                  </div>
+                </Link>
                 <button
                   id="navbar-logout-btn"
                   onClick={handleLogout}
@@ -95,6 +118,7 @@ export default function Navbar({ onPlanNewTrip }) {
                 </button>
               </div>
             </>
+
           ) : (
             <div style={styles.authButtons}>
               <Link to="/login" style={styles.loginLink}>
@@ -185,6 +209,14 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '0.75rem',
+  },
+  userMenuLink: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.75rem',
+    textDecoration: 'none',
+    color: '#FFFFFF',
+    cursor: 'pointer',
   },
   avatar: {
     width: '34px',

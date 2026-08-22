@@ -12,6 +12,7 @@ import CitySearch from '../pages/discovery/CitySearch';
 import ActivitySearch from '../pages/discovery/ActivitySearch';
 import ItineraryBuilder from '../pages/itinerary/ItineraryBuilder';
 import ItineraryView from '../pages/itinerary/ItineraryView';
+import UserProfile from '../pages/profile/UserProfile';
 import ProtectedRoute from '../components/ProtectedRoute';
 import useAuth from '../hooks/useAuth';
 
@@ -42,6 +43,22 @@ export default function AppRoutes() {
       <Route path="/forgot-password" element={<ForgotPassword />} />
 
       {/* Protected routes */}
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <UserProfile />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <UserProfile />
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/dashboard"
         element={

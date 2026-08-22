@@ -1,9 +1,3 @@
-import React from 'react';
+import UserProfile from './UserProfile';
 
-export default function Profile() {
-  return (
-    <div className="profile-page">
-      <h2>User Profile</h2>
-    </div>
-  );
-}
+export default UserProfile;

@@ -6,6 +6,8 @@ User = get_user_model()
 
 
 class UserSerializer(serializers.ModelSerializer):
+    full_name = serializers.SerializerMethodField()
+
     class Meta:
         model = User
         fields = [
@@ -14,11 +16,57 @@ class UserSerializer(serializers.ModelSerializer):
             'email',
             'first_name',
             'last_name',
+            'full_name',
+            'bio',
             'avatar_url',
             'preferred_currency',
+            'travel_style',
             'date_joined',
         ]
-        read_only_fields = ['id', 'date_joined']
+        read_only_fields = ['id', 'username', 'email', 'date_joined']
+
+    def get_full_name(self, obj):
+        name = f"{obj.first_name or ''} {obj.last_name or ''}".strip()
+        return name if name else obj.username
+
+    def update(self, instance, validated_data):
+        full_name = self.initial_data.get('full_name') or self.initial_data.get('name')
+        if full_name is not None:
+            parts = full_name.strip().split(' ', 1)
+            instance.first_name = parts[0]
+            instance.last_name = parts[1] if len(parts) > 1 else ''
+        
+        return super().update(instance, validated_data)
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    current_password = serializers.CharField(required=True, write_only=True)
+    new_password = serializers.CharField(required=True, write_only=True, min_length=6)
+    confirm_new_password = serializers.CharField(required=False, write_only=True)
+    password_confirm = serializers.CharField(required=False, write_only=True)
+    confirm_password = serializers.CharField(required=False, write_only=True)
+
+    def validate(self, attrs):
+        user = self.context['request'].user
+        current_password = attrs.get('current_password')
+        new_password = attrs.get('new_password')
+        confirm = (
+            attrs.get('confirm_new_password') or 
+            attrs.get('password_confirm') or 
+            attrs.get('confirm_password')
+        )
+
+        if not user.check_password(current_password):
+            raise serializers.ValidationError({'current_password': "Current password is incorrect."})
+
+        if not confirm:
+            raise serializers.ValidationError({'confirm_new_password': "Password confirmation is required."})
+
+        if new_password != confirm:
+            raise serializers.ValidationError({'confirm_new_password': "New password and confirmation do not match."})
+
+        return attrs
+
 
 
 class SignupSerializer(serializers.ModelSerializer):

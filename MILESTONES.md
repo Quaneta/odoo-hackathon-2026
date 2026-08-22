@@ -31,7 +31,7 @@ This document serves as the primary coordination dashboard for developers, desig
 | **M8** | Budget & Cost Breakdown | 🔴 NOT STARTED | High | M6 |
 | **M9** | Calendar / Timeline | 🔴 NOT STARTED | Medium | M6, M7 |
 | **M10** | Public Sharing | 🔴 NOT STARTED | Medium | M7 |
-| **M11** | Profile / Settings | 🔴 NOT STARTED | Medium | M1 |
+| **M11** | Profile / Settings | 🟢 COMPLETED | Medium | M1 |
 | **M12** | Admin / Analytics (Optional) | 🔴 NOT STARTED | Low | M1, M2 |
 | **M13** | UI/UX Polish | 🔴 NOT STARTED | High | M0 - M11 |
 | **M14** | Testing & QA | 🔴 NOT STARTED | Critical | M0 - M13 |
@@ -42,7 +42,7 @@ This document serves as the primary coordination dashboard for developers, desig
 ## 🎯 Detailed Milestones
 
 ### MILESTONE 0 — Project Foundation
-* **Status**: 🟡 IN PROGRESS
+* **Status**: 🟢 COMPLETED
 * **Owner**: Lead Engineer / DevOps
 * **Priority**: Critical
 * **Dependencies**: None
@@ -53,18 +53,18 @@ This document serves as the primary coordination dashboard for developers, desig
 - [x] Metadata & documentation files (`README.md`, `CONTEXT.md`, `MILESTONES.md`)
 - [x] Repository git configuration (`.gitignore`, `.env.example`, `.env`)
 - [x] Initialize Django REST Framework backend app in `backend/` with PostgreSQL DB setup & app models
-- [ ] Install essential frontend libraries (`react-router-dom`, `axios`, `tailwindcss`, `lucide-react`)
-- [ ] Configure React Router foundation in `frontend/src/routes/`
-- [ ] Create core layout wrappers in `frontend/src/layouts/` (Navbar, Sidebar, Footer, AppLayout)
+- [x] Install essential frontend libraries (`react-router-dom`, `axios`, `tailwindcss`, `lucide-react`)
+- [x] Configure React Router foundation in `frontend/src/routes/`
+- [x] Create core layout wrappers in `frontend/src/layouts/` (Navbar, Sidebar, Footer, AppLayout)
 
 #### Acceptance Criteria:
-- [ ] Frontend application compiles and runs cleanly via `npm run dev`.
-- [ ] Router navigates between placeholder public and protected routes without errors.
+- [x] Frontend application compiles and runs cleanly via `npm run dev`.
+- [x] Router navigates between placeholder public and protected routes without errors.
 - [x] Environment variables load correctly from `.env`.
 - [x] Backend server initializes, connects to PostgreSQL, and executes all database migrations.
 
 #### Notes:
-- Root directory scaffold, Vite + React app setup, and Django backend with PostgreSQL setup & migrations completed. Router and frontend layout setup are currently in progress.
+- Root directory scaffold, Vite + React app setup, Tailwind CSS & Router foundation, and Django backend with PostgreSQL setup & migrations completed.
 
 ---
 
@@ -279,21 +279,21 @@ This document serves as the primary coordination dashboard for developers, desig
 ---
 
 ### MILESTONE 11 — Profile / Settings
-* **Status**: 🔴 NOT STARTED
+* **Status**: 🟢 COMPLETED
 * **Owner**: Frontend / Auth Team
 * **Priority**: Medium
 * **Dependencies**: Milestone 1
 
 #### Tasks:
-- [ ] Build User Profile page (`src/pages/profile/UserProfile.jsx`)
-- [ ] Allow editing profile details (Full Name, Bio, Avatar Photo URL)
-- [ ] Implement travel preference selectors (Preferred currency, Travel style)
-- [ ] Create Account Security tab (Change password)
-- [ ] Implement Account Deletion flow with confirmation safety prompt
+- [x] Build User Profile page (`src/pages/profile/UserProfile.jsx`)
+- [x] Allow editing profile details (Full Name, Bio, Avatar Photo URL)
+- [x] Implement travel preference selectors (Preferred currency, Travel style)
+- [x] Create Account Security tab (Change password)
+- [x] Implement Account Deletion flow with confirmation safety prompt
 
 #### Acceptance Criteria:
-- [ ] Profile updates persist in database and update Navbar/Header avatar.
-- [ ] Password updates enforce security validation rules.
+- [x] Profile updates persist in database and update Navbar/Header avatar.
+- [x] Password updates enforce security validation rules.
 
 ---
 
